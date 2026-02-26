@@ -2,6 +2,10 @@
 
 This is the React version of Obsidian WhatsApp Chat Viewer, built with Tailwind CSS and Lucide React icons.
 
+## Repository
+
+[https://github.com/Ashik234/whatsapp-chat-viewer](https://github.com/Ashik234/whatsapp-chat-viewer)
+
 ## Setup
 
 Install dependencies:
@@ -37,15 +41,18 @@ npm run preview
 - Lucide React (icons)
 - JSZip (for .zip file parsing)
 
-## Differences from Original
+## Features
 
-- Built with React 18 and Vite
-- Styled with Tailwind CSS instead of vanilla CSS
-- Uses Lucide React icons instead of Phosphor icons
-- Component-based architecture
-- Modern React hooks (useState, useEffect, useRef)
-- Same functionality as the original
-- All processing still happens client-side
+- Import WhatsApp exports from `.txt` and `.zip`
+- Robust line parser with multiline message continuation support
+- Message list rendering with grouped bubbles and date separators
+- Real-time message search with highlight and up/down navigation
+- Jump-to-date action from the header menu
+- Analytics drawer for total message count, media-omitted count, and sender distribution
+- Dark/light theme toggle
+- Adjustable font size with live preview
+- Responsive desktop/mobile layout
+- 100% client-side processing (privacy-first)
 
 ## Project Structure
 
@@ -61,6 +68,7 @@ src/
 │   ├── MessageList.jsx
 │   ├── ProfileDrawer.jsx
 │   ├── SearchToolbar.jsx
+│   ├── SettingsDrawer.jsx
 │   ├── Sidebar.jsx
 │   ├── StatsDrawer.jsx
 │   ├── Toast.jsx
@@ -73,14 +81,10 @@ src/
 └── index.css        # Tailwind CSS
 ```
 
-## Features
+## Author
 
-- Import WhatsApp exports from `.txt` and `.zip`
-- Robust line parser with multiline message continuation support
-- Message list rendering with grouped bubbles and date separators
-- Real-time message search with highlight and up/down navigation
-- Jump-to-date action from the header menu
-- Analytics drawer for total message count, media-omitted count, and sender distribution
-- Dark/light theme toggle
-- Responsive desktop/mobile layout
-- 100% client-side processing (privacy-first)
+Created by [Ashik](https://github.com/Ashik234)
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.

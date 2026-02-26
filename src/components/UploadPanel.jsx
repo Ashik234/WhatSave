@@ -37,7 +37,7 @@ export default function UploadPanel({ onLoad, showToast }) {
         <label className="block text-primary text-xs font-semibold mb-2 ml-1">Display Name</label>
         <input 
           type="text" 
-          placeholder="Exact name in chat (e.g. Paras)"
+          placeholder="Exact name in chat (e.g. John)"
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           className="w-full py-3 px-4 bg-bg-input border border-gray-700 rounded-xl text-gray-200 transition-colors focus:border-primary focus:outline-none"

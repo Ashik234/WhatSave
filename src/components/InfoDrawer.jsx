@@ -72,7 +72,7 @@ export default function InfoDrawer({ open, onClose }) {
 
         <div className="text-primary text-xs font-semibold mb-4">SOURCE AVAILABLE</div>
         <a 
-          href="https://github.com/parassharma2306/obsidian" 
+          href="https://github.com/Ashik234/whatsapp-chat-viewer" 
           target="_blank" 
           rel="noopener noreferrer" 
           className="flex items-center gap-4 bg-bg-input p-4 rounded-xl border border-gray-700 no-underline text-gray-200 transition-all hover:border-primary hover:bg-primary/5"

@@ -9,12 +9,12 @@ export default function ProfileDrawer({ open, onClose, profileImage, onImageChan
     }
   };
 
-  const copyUPI = async () => {
+  const copyGithub = async () => {
     try {
-      await navigator.clipboard.writeText('paras2326@fam');
-      showToast('UPI ID copied');
+      await navigator.clipboard.writeText('https://github.com/Ashik234');
+      showToast('GitHub link copied');
     } catch {
-      showToast('Could not copy UPI ID');
+      showToast('Could not copy link');
     }
   };
 
@@ -40,28 +40,29 @@ export default function ProfileDrawer({ open, onClose, profileImage, onImageChan
             </div>
           </div>
           <input type="file" id="pfp-upload" hidden accept="image/*" onChange={handleImageUpload} />
-          <h2 className="text-2xl font-light mb-2 text-gray-200">Paras Sharma</h2>
-          <p className="text-gray-400">Human before all else.</p>
+          <h2 className="text-2xl font-light mb-2 text-gray-200">Ashik</h2>
+          <p className="text-gray-400">Developer & Creator</p>
         </div>
 
-        <div className="text-primary text-xs font-semibold mb-4 mt-8">SUPPORT DEVELOPMENT</div>
+        <div className="text-primary text-xs font-semibold mb-4 mt-8">CONNECT WITH ME</div>
         <div className="bg-bg-header p-5 rounded-xl border border-gray-700 text-center">
-          <p className="mb-4 text-gray-400 text-sm">If you like this tool, consider buying me a coffee.</p>
+          <p className="mb-4 text-gray-400 text-sm">Check out my GitHub profile</p>
           <div className="bg-bg-input p-3 rounded-lg flex justify-between items-center font-mono mb-5 text-sm">
-            <span className="text-gray-200">paras2326@fam</span>
-            <button onClick={copyUPI} className="bg-transparent border-none text-primary cursor-pointer">
+            <span className="text-gray-200 text-xs">github.com/Ashik234</span>
+            <button onClick={copyGithub} className="bg-transparent border-none text-primary cursor-pointer">
               <Copy size={18} />
             </button>
           </div>
-          <div className="bg-white p-4 rounded-lg inline-block">
-            <img 
-              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=paras2326@fam&pn=Paras%20Sharma&cu=INR" 
-              alt="UPI QR" 
-              className="block w-40 h-40"
-            />
-          </div>
-          <p className="mt-2.5 text-xs text-primary flex items-center justify-center gap-1.5 opacity-80">
-            <ShieldCheck size={14} fill="currentColor" /> Verified UPI
+          <a 
+            href="https://github.com/Ashik234" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-block bg-primary text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors no-underline"
+          >
+            Visit GitHub Profile
+          </a>
+          <p className="mt-4 text-xs text-primary flex items-center justify-center gap-1.5 opacity-80">
+            <ShieldCheck size={14} fill="currentColor" /> Open Source Project
           </p>
         </div>
       </div>

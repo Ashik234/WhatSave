@@ -5,6 +5,10 @@
 Obsidian is a privacy-first WhatsApp export viewer.
 It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly in your browser and renders a WhatsApp-like chat UI with search and analytics.
 
+## Repository
+
+[https://github.com/Ashik234/whatsapp-chat-viewer](https://github.com/Ashik234/whatsapp-chat-viewer)
+
 ## Privacy
 
 - All parsing is local in the browser.
@@ -20,6 +24,7 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 - Jump-to-date action from the header menu.
 - Analytics drawer for total message count, media-omitted count, and sender distribution.
 - Dark/light theme toggle.
+- Adjustable font size with live preview.
 - Responsive desktop/mobile layout.
 
 ## Limitations
@@ -39,7 +44,16 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 
 ## Local Development
 
-This project has no build step.
+### React Version (Recommended)
+
+```bash
+npm install
+npm run dev
+```
+
+Then open `http://localhost:5173`.
+
+### Vanilla Version
 
 Option A: open `index.html` directly.
 
@@ -54,10 +68,11 @@ Then open `http://localhost:8080`.
 
 ## Tech Stack
 
-- Vanilla JavaScript (ES6)
-- CSS3
+- React 18
+- Vite
+- Tailwind CSS
+- Lucide React (icons)
 - [JSZip](https://stuk.github.io/jszip/) for `.zip` parsing
-- [Phosphor Icons](https://phosphoricons.com/)
 
 ## Notes
 
@@ -79,13 +94,6 @@ Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
 
 ## Author
 
-Paras Sharma
-
-- Website: [parassharma.com](https://parassharma.com)
-- GitHub: [@parassharma2306](https://github.com/ParasSharma2306)
-
-## Live Demo
-
-[obsidian.parassharma.in](https://obsidian.parassharma.in)
+Created by [Ashik](https://github.com/Ashik234)
 
 Note: This project is not affiliated with or endorsed by WhatsApp Inc.

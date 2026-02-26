@@ -69,7 +69,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
       </div>
 
       <div className="p-3 text-center text-[11px] text-gray-500 border-t border-gray-700 bg-bg-sidebar">
-        <p>Created by <a href="https://parassharma.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 no-underline hover:underline">Paras Sharma</a></p>
+        <p>Created by <a href="https://github.com/Ashik234" target="_blank" rel="noopener noreferrer" className="text-gray-400 no-underline hover:underline">Ashik</a></p>
       </div>
 
       <ProfileDrawer 
