@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, Settings, Filter } from 'lucide-react';
+import { ChartPie, Info, Moon, Settings, Filter, Link2 } from 'lucide-react';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
 import ProfileDrawer from './ProfileDrawer';
@@ -7,6 +7,7 @@ import StatsDrawer from './StatsDrawer';
 import InfoDrawer from './InfoDrawer';
 import SettingsDrawer from './SettingsDrawer';
 import FilterDrawer from './FilterDrawer';
+import LinksDrawer from './LinksDrawer';
 
 export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -32,6 +33,13 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
           <img src={profileImage} alt="Me" className="w-10 h-10 rounded-full object-cover" />
         </div>
         <div className="flex gap-2">
+          <button 
+            onClick={() => setActiveDrawer('links')} 
+            title="Shared Links"
+            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+          >
+            <Link2 size={24} />
+          </button>
           <button 
             onClick={() => setActiveDrawer('filter')} 
             title="Filter Messages"
@@ -89,6 +97,12 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         onClose={() => setActiveDrawer(null)}
         profileImage={profileImage}
         onImageChange={onProfileImageChange}
+        showToast={showToast}
+      />
+      <LinksDrawer 
+        open={activeDrawer === 'links'} 
+        onClose={() => setActiveDrawer(null)}
+        messages={messages}
         showToast={showToast}
       />
       <FilterDrawer 
