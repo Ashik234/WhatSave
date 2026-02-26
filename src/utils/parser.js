@@ -37,7 +37,7 @@ export async function parseChat(file, myName) {
           // Get just the filename without path
           const basename = filename.split('/').pop();
           
-          // For images and videos, create object URLs
+          // For images
           if (['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
             const blob = await file.async('blob');
             mediaFiles[basename] = {
@@ -45,15 +45,28 @@ export async function parseChat(file, myName) {
               type: 'image',
               filename: basename
             };
-          } else if (['.mp4', '.mov', '.avi'].includes(ext)) {
+          } 
+          // For videos
+          else if (['.mp4', '.mov', '.avi'].includes(ext)) {
             const blob = await file.async('blob');
             mediaFiles[basename] = {
               url: URL.createObjectURL(blob),
               type: 'video',
               filename: basename
             };
-          } else {
-            // For other files, just store metadata
+          } 
+          // For PDFs
+          else if (ext === '.pdf') {
+            const blob = await file.async('blob');
+            mediaFiles[basename] = {
+              url: URL.createObjectURL(blob),
+              type: 'file',
+              filename: basename,
+              size: file._data?.uncompressedSize || 0
+            };
+          }
+          // For other files
+          else {
             mediaFiles[basename] = {
               type: 'file',
               filename: basename,

@@ -29,7 +29,7 @@ export function formatMessageContent(text, searchQuery = '', isHighlighted = fal
   const escaped = escapeHtml(text || '');
   
   let formatted = escaped
-    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 underline">$1</a>')
     .replace(/\*(.*?)\*/g, '<strong>$1</strong>');
 
   if (searchQuery && searchQuery.trim().length >= 2) {
