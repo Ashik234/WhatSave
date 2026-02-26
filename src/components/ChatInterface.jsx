@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
+import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
@@ -51,8 +52,13 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   };
 
   return (
-    <main className="chat-interface">
-      <div className="chat-bg"></div>
+    <main className="flex-1 flex flex-col bg-bg-main relative border-l border-gray-700 z-10">
+      <div 
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
+        style={{ 
+          backgroundImage: 'url(https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png)' 
+        }}
+      />
       
       <ChatHeader 
         chatInfo={chatInfo}
@@ -74,13 +80,16 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
         />
       )}
 
-      <div className="messages-viewport" ref={viewportRef}>
+      <div 
+        className="flex-1 overflow-y-auto px-[5%] py-5 relative z-10 messages-viewport"
+        ref={viewportRef}
+      >
         {messages.length === 0 ? (
-          <div className="empty-placeholder">
-            <div className="illustration">
-              <i className="ph-duotone ph-chat-teardrop-text"></i>
+          <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 p-5">
+            <div className="text-[80px] mb-5 text-gray-700 opacity-50">
+              <MessageCircle size={80} />
             </div>
-            <h1>Obsidian</h1>
+            <h1 className="text-gray-200 font-light mb-2.5">Obsidian</h1>
             <p>Load a chat file to view history, stats, and more.<br />Secure. Fast. Mobile-Ready.</p>
           </div>
         ) : (
@@ -92,11 +101,19 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
         )}
       </div>
 
-      <footer className="chat-footer">
-        <button><i className="ph ph-smiley"></i></button>
-        <button><i className="ph ph-plus"></i></button>
-        <div className="fake-input">Type a message</div>
-        <button><i className="ph ph-microphone"></i></button>
+      <footer className="h-[62px] bg-bg-header flex items-center px-3 gap-3 border-l border-gray-700 z-20">
+        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+          <Smile size={26} />
+        </button>
+        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+          <Plus size={26} />
+        </button>
+        <div className="flex-1 bg-bg-input h-[42px] rounded-lg px-4 py-3 text-gray-400 cursor-text text-[15px]">
+          Type a message
+        </div>
+        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+          <Mic size={26} />
+        </button>
       </footer>
     </main>
   );

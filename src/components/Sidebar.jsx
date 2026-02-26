@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChartPie, Info, Moon, ArrowLeft, Camera, Copy, ShieldCheck } from 'lucide-react';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
 import ProfileDrawer from './ProfileDrawer';
@@ -15,25 +16,43 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
   };
 
   return (
-    <aside className={`sidebar ${open ? 'active' : ''}`} id="sidebar">
-      <header className="sidebar-header">
-        <div className="profile-thumb" onClick={() => setActiveDrawer('profile')} title="My Profile">
-          <img src={profileImage} alt="Me" />
+    <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-[200] transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
+      open ? 'translate-x-0' : '-translate-x-full'
+    } fixed md:relative h-full`}>
+      <header className="h-[60px] bg-bg-header backdrop-blur-md px-4 py-2.5 flex justify-between items-center flex-shrink-0">
+        <div 
+          className="cursor-pointer transition-opacity hover:opacity-80"
+          onClick={() => setActiveDrawer('profile')} 
+          title="My Profile"
+        >
+          <img src={profileImage} alt="Me" className="w-10 h-10 rounded-full object-cover" />
         </div>
-        <div className="sidebar-nav">
-          <button onClick={() => setActiveDrawer('stats')} title="Analytics">
-            <i className="ph ph-chart-pie-slice"></i>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setActiveDrawer('stats')} 
+            title="Analytics"
+            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+          >
+            <ChartPie size={24} />
           </button>
-          <button onClick={() => setActiveDrawer('info')} title="App Info">
-            <i className="ph ph-info"></i>
+          <button 
+            onClick={() => setActiveDrawer('info')} 
+            title="App Info"
+            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+          >
+            <Info size={24} />
           </button>
-          <button onClick={onThemeToggle} title="Toggle Theme">
-            <i className="ph ph-moon-stars"></i>
+          <button 
+            onClick={onThemeToggle} 
+            title="Toggle Theme"
+            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+          >
+            <Moon size={24} />
           </button>
         </div>
       </header>
 
-      <div className="sidebar-content">
+      <div className="flex-1 relative overflow-hidden">
         {!chatLoaded ? (
           <UploadPanel onLoad={handleLoad} showToast={showToast} />
         ) : (
@@ -41,8 +60,8 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         )}
       </div>
 
-      <div className="sidebar-footer">
-        <p>Created by <a href="https://parassharma.com" target="_blank" rel="noopener noreferrer">Paras Sharma</a></p>
+      <div className="p-3 text-center text-[11px] text-gray-500 border-t border-gray-700 bg-bg-sidebar">
+        <p>Created by <a href="https://parassharma.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 no-underline hover:underline">Paras Sharma</a></p>
       </div>
 
       <ProfileDrawer 

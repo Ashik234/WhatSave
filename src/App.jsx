@@ -45,32 +45,36 @@ function App() {
   };
 
   return (
-    <div className={`app-layout ${theme}-theme`}>
-      {loading && <Loader />}
-      <Sidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        onFileLoad={handleFileLoad}
-        stats={stats}
-        messages={messages}
-        profileImage={profileImage}
-        onProfileImageChange={setProfileImage}
-        onThemeToggle={toggleTheme}
-        showToast={showToast}
-      />
-      <button 
-        className={`sidebar-backdrop ${sidebarOpen ? 'active' : ''}`}
-        onClick={() => setSidebarOpen(false)}
-        aria-label="Close sidebar"
-      />
-      <ChatInterface
-        messages={messages}
-        chatInfo={chatInfo}
-        onMenuToggle={() => setSidebarOpen(true)}
-        showToast={showToast}
-        profileImage={profileImage}
-      />
-      <Toast show={toast.show} message={toast.message} />
+    <div className={`${theme === 'light' ? 'light-theme' : ''}`}>
+      <div className="flex h-screen w-screen overflow-hidden bg-bg-main max-w-[1600px] mx-auto relative shadow-2xl">
+        {loading && <Loader />}
+        <Sidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          onFileLoad={handleFileLoad}
+          stats={stats}
+          messages={messages}
+          profileImage={profileImage}
+          onProfileImageChange={setProfileImage}
+          onThemeToggle={toggleTheme}
+          showToast={showToast}
+        />
+        {sidebarOpen && (
+          <button 
+            className="fixed inset-0 bg-black/40 z-[999] md:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+          />
+        )}
+        <ChatInterface
+          messages={messages}
+          chatInfo={chatInfo}
+          onMenuToggle={() => setSidebarOpen(true)}
+          showToast={showToast}
+          profileImage={profileImage}
+        />
+        <Toast show={toast.show} message={toast.message} />
+      </div>
     </div>
   );
 }

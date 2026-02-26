@@ -58,19 +58,35 @@ export default function DateSheet({ open, onClose, messages, showToast }) {
   if (!open) return null;
 
   return (
-    <div className="date-sheet-backdrop open" onClick={onClose}>
-      <div className="date-sheet" onClick={(e) => e.stopPropagation()}>
-        <h3>Go to Date</h3>
-        <p>Select a date to jump to the closest matching day in chat.</p>
+    <div 
+      className="fixed inset-0 z-[1400] bg-black/45 flex items-center justify-center p-5"
+      onClick={onClose}
+    >
+      <div 
+        className="w-full max-w-[420px] bg-bg-sidebar border border-gray-700 rounded-2xl shadow-2xl p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 className="text-lg font-semibold mb-1.5 text-gray-200">Go to Date</h3>
+        <p className="text-gray-400 text-sm mb-3">Select a date to jump to the closest matching day in chat.</p>
         <input 
           type="date" 
-          className="date-sheet-input"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
+          className="w-full h-[42px] rounded-xl border border-gray-700 bg-bg-input text-gray-200 px-2.5 py-2 mb-3.5 text-base outline-none focus:border-primary"
         />
-        <div className="date-sheet-actions">
-          <button className="btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" onClick={handleApply}>Jump</button>
+        <div className="flex gap-2.5 justify-end">
+          <button 
+            className="btn-secondary !w-auto !mt-0 !min-w-[96px] !py-2.5 !px-4"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+          <button 
+            className="btn-primary !w-auto !mt-0 !min-w-[96px] !py-2.5 !px-4"
+            onClick={handleApply}
+          >
+            Jump
+          </button>
         </div>
       </div>
     </div>

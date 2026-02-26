@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply m-0 p-0 box-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply h-screen w-screen overflow-hidden font-sans text-sm leading-relaxed bg-[#0b141a] text-gray-200;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-1.5 h-1.5;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-500/30 rounded;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-500/50;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply w-full py-3.5 bg-[#00a884] text-white font-semibold rounded-3xl cursor-pointer text-[15px] shadow-lg transition-transform active:scale-[0.98] border-none;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent border border-gray-700 text-gray-200 px-5 py-2 rounded-full mt-4 cursor-pointer font-medium hover:bg-white/5;
+  }
+
+  /* Dark theme colors */
+  .bg-bg-main {
+    background-color: #0b141a;
+  }
+
+  .bg-bg-sidebar {
+    background-color: #111b21;
+  }
+
+  .bg-bg-header {
+    background-color: rgba(32, 44, 51, 0.95);
+  }
+
+  .bg-bg-input {
+    background-color: #2a3942;
+  }
+
+  .bg-msg-in {
+    background-color: #202c33;
+  }
+
+  .bg-msg-out {
+    background-color: #005c4b;
+  }
+
+  .bg-system-msg {
+    background-color: #182229;
+  }
+
+  .bg-primary {
+    background-color: #00a884;
+  }
+
+  .text-primary {
+    color: #00a884;
+  }
+
+  .border-gray-700 {
+    border-color: #222d34;
+  }
+
+  /* Light theme overrides */
+  .light-theme .bg-bg-main {
+    background-color: #dfd7cf;
+  }
+
+  .light-theme .bg-bg-sidebar {
+    background-color: #ffffff;
+  }
+
+  .light-theme .bg-bg-header {
+    background-color: rgba(240, 242, 245, 0.95);
+  }
+
+  .light-theme .bg-bg-input {
+    background-color: #ffffff;
+  }
+
+  .light-theme .bg-msg-in {
+    background-color: #ffffff;
+  }
+
+  .light-theme .bg-msg-out {
+    background-color: #d9fdd3;
+  }
+
+  .light-theme .bg-system-msg {
+    background-color: #fff;
+  }
+
+  .light-theme .text-gray-200 {
+    color: #111b21;
+  }
+
+  .light-theme .text-gray-400 {
+    color: #54656f;
+  }
+
+  .light-theme .border-gray-700 {
+    border-color: #e9edef;
+  }
+
+  .light-theme body {
+    background-color: #dfd7cf;
+    color: #111b21;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Light theme overrides */
+.light-theme {
+  --tw-bg-opacity: 1;
+}
+
+.light-theme .bg-bg-main {
+  background-color: #dfd7cf;
+}
+
+.light-theme .bg-bg-sidebar {
+  background-color: #ffffff;
+}
+
+.light-theme .bg-bg-header {
+  background-color: rgba(240, 242, 245, 0.95);
+}
+
+.light-theme .bg-bg-input {
+  background-color: #ffffff;
+}
+
+.light-theme .bg-msg-in {
+  background-color: #ffffff;
+}
+
+.light-theme .bg-msg-out {
+  background-color: #d9fdd3;
+}
+
+.light-theme .bg-system-msg {
+  background-color: #fff;
+}
+
+.light-theme .text-gray-200 {
+  color: #111b21;
+}
+
+.light-theme .text-gray-400 {
+  color: #54656f;
+}
+
+.light-theme .border-gray-700 {
+  border-color: #e9edef;
+}
