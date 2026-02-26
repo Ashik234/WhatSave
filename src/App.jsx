@@ -8,6 +8,7 @@ import { parseChat } from './utils/parser';
 function App() {
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState('dark');
+  const [fontSize, setFontSize] = useState(14); // Default font size
   const [messages, setMessages] = useState([]);
   const [stats, setStats] = useState({ total: 0, media: 0, senders: {} });
   const [chatInfo, setChatInfo] = useState({ name: 'Welcome', meta: 'Obsidian' });
@@ -18,7 +19,18 @@ function App() {
   useEffect(() => {
     setTimeout(() => setLoading(false), 800);
     if (window.innerWidth <= 800) setSidebarOpen(false);
+    
+    // Load saved font size from localStorage
+    const savedFontSize = localStorage.getItem('fontSize');
+    if (savedFontSize) {
+      setFontSize(parseInt(savedFontSize));
+    }
   }, []);
+
+  useEffect(() => {
+    // Save font size to localStorage whenever it changes
+    localStorage.setItem('fontSize', fontSize.toString());
+  }, [fontSize]);
 
   const showToast = (message) => {
     setToast({ show: true, message });
@@ -44,8 +56,13 @@ function App() {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
+  const handleFontSizeChange = (newSize) => {
+    setFontSize(newSize);
+    showToast(`Font size: ${newSize}px`);
+  };
+
   return (
-    <div className={`${theme === 'light' ? 'light-theme' : ''}`}>
+    <div className={`${theme === 'light' ? 'light-theme' : ''}`} style={{ fontSize: `${fontSize}px` }}>
       <div className="flex h-screen w-screen overflow-hidden bg-bg-main max-w-[1600px] mx-auto relative shadow-2xl">
         {loading && <Loader />}
         <Sidebar
@@ -57,6 +74,8 @@ function App() {
           profileImage={profileImage}
           onProfileImageChange={setProfileImage}
           onThemeToggle={toggleTheme}
+          fontSize={fontSize}
+          onFontSizeChange={handleFontSizeChange}
           showToast={showToast}
         />
         {sidebarOpen && (
@@ -72,6 +91,7 @@ function App() {
           onMenuToggle={() => setSidebarOpen(true)}
           showToast={showToast}
           profileImage={profileImage}
+          fontSize={fontSize}
         />
         <Toast show={toast.show} message={toast.message} />
       </div>

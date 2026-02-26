@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, ArrowLeft, Camera, Copy, ShieldCheck } from 'lucide-react';
+import { ChartPie, Info, Moon, Settings } from 'lucide-react';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
 import ProfileDrawer from './ProfileDrawer';
 import StatsDrawer from './StatsDrawer';
 import InfoDrawer from './InfoDrawer';
+import SettingsDrawer from './SettingsDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, showToast }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, showToast }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -34,6 +35,13 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
           >
             <ChartPie size={24} />
+          </button>
+          <button 
+            onClick={() => setActiveDrawer('settings')} 
+            title="Settings"
+            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+          >
+            <Settings size={24} />
           </button>
           <button 
             onClick={() => setActiveDrawer('info')} 
@@ -75,6 +83,12 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         open={activeDrawer === 'stats'} 
         onClose={() => setActiveDrawer(null)}
         stats={stats}
+      />
+      <SettingsDrawer 
+        open={activeDrawer === 'settings'} 
+        onClose={() => setActiveDrawer(null)}
+        fontSize={fontSize}
+        onFontSizeChange={onFontSizeChange}
       />
       <InfoDrawer 
         open={activeDrawer === 'info'} 

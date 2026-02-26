@@ -38,6 +38,50 @@
     @apply bg-transparent border border-gray-700 text-gray-200 px-5 py-2 rounded-full mt-4 cursor-pointer font-medium hover:bg-white/5;
   }
 
+  /* Custom Range Slider */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #00a884;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 168, 132, 0.4);
+    transition: all 0.2s;
+  }
+
+  .slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 168, 132, 0.6);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #00a884;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 168, 132, 0.4);
+    transition: all 0.2s;
+  }
+
+  .slider::-moz-range-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 168, 132, 0.6);
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, #00a884 0%, #00a884 var(--value), #2a3942 var(--value), #2a3942 100%);
+    border-radius: 4px;
+  }
+
   /* Dark theme colors */
   .bg-bg-main {
     background-color: #0b141a;
