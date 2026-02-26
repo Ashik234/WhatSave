@@ -22,6 +22,7 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 - Message list rendering with grouped bubbles and date separators.
 - Real-time message search with highlight and up/down navigation.
 - Jump-to-date action from the header menu.
+- Date range filter to show messages between specific dates.
 - Analytics drawer for total message count, media-omitted count, and sender distribution.
 - Dark/light theme toggle.
 - Adjustable font size with live preview.
@@ -38,33 +39,35 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 
 1. Export a chat from WhatsApp.
 2. Choose `Without Media` for faster parsing (recommended).
-3. Open this project and load `index.html` in a browser.
+3. Clone this repository and install dependencies.
 4. Enter your display name exactly as it appears in the chat export.
 5. Upload the `.txt` or `.zip` and click `Load Chat`.
 
 ## Local Development
 
-### React Version (Recommended)
-
+Install dependencies:
 ```bash
 npm install
+```
+
+Run the development server:
+```bash
 npm run dev
 ```
 
-Then open `http://localhost:5173`.
+Then open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### Vanilla Version
+## Build for Production
 
-Option A: open `index.html` directly.
-
-Option B: serve statically (recommended for consistent browser behavior):
-
+Create production build:
 ```bash
-# Python 3
-python -m http.server 8080
+npm run build
 ```
 
-Then open `http://localhost:8080`.
+Preview production build:
+```bash
+npm run preview
+```
 
 ## Tech Stack
 
