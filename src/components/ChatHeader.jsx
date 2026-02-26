@@ -23,7 +23,7 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
 
   return (
     <>
-      <header className="h-[60px] bg-bg-header backdrop-blur-md px-4 flex items-center justify-between z-20 border-b border-gray-700">
+      <header className="z-0 h-[60px] bg-bg-header backdrop-blur-md px-4 flex items-center justify-between border-b border-gray-700">
         <button 
           className="md:hidden bg-transparent border-none text-gray-200 text-2xl mr-3 cursor-pointer"
           onClick={onMenuToggle}

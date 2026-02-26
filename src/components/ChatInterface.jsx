@@ -4,7 +4,7 @@ import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
 
-export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly }) {
+export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews }) {
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -118,11 +118,12 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
             messages={messages}
             searchQuery={searchQuery}
             highlightId={searchResults[searchPointer]}
+            showLinkPreviews={showLinkPreviews}
           />
         )}
       </div>
 
-      <footer className="h-[62px] bg-bg-header flex items-center px-3 gap-3 border-l border-gray-700 z-20">
+      <footer className="h-[62px] bg-bg-header flex items-center px-3 gap-3 border-l border-gray-700 z-0">
         <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
           <Smile size={26} />
         </button>

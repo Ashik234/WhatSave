@@ -9,6 +9,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState('dark');
   const [fontSize, setFontSize] = useState(14);
+  const [showLinkPreviews, setShowLinkPreviews] = useState(true);
   const [messages, setMessages] = useState([]);
   const [filteredMessages, setFilteredMessages] = useState([]);
   const [dateRange, setDateRange] = useState({ start: null, end: null });
@@ -27,11 +28,20 @@ function App() {
     if (savedFontSize) {
       setFontSize(parseInt(savedFontSize));
     }
+
+    const savedLinkPreviews = localStorage.getItem('showLinkPreviews');
+    if (savedLinkPreviews !== null) {
+      setShowLinkPreviews(savedLinkPreviews === 'true');
+    }
   }, []);
 
   useEffect(() => {
     localStorage.setItem('fontSize', fontSize.toString());
   }, [fontSize]);
+
+  useEffect(() => {
+    localStorage.setItem('showLinkPreviews', showLinkPreviews.toString());
+  }, [showLinkPreviews]);
 
   useEffect(() => {
     // Apply filters
@@ -141,6 +151,8 @@ function App() {
           mediaOnly={mediaOnly}
           onMediaOnlyChange={handleMediaOnlyChange}
           showToast={showToast}
+          showLinkPreviews={showLinkPreviews}
+          onLinkPreviewsChange={setShowLinkPreviews}
         />
         {sidebarOpen && (
           <button 
@@ -158,6 +170,7 @@ function App() {
           fontSize={fontSize}
           dateRange={dateRange}
           mediaOnly={mediaOnly}
+          showLinkPreviews={showLinkPreviews}
         />
         <Toast show={toast.show} message={toast.message} />
       </div>

@@ -1,6 +1,6 @@
-import { ArrowLeft, Type } from 'lucide-react';
+import { ArrowLeft, Type, Link } from 'lucide-react';
 
-export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange }) {
+export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange }) {
   const fontSizes = [
     { label: 'Small', value: 12 },
     { label: 'Medium', value: 14 },
@@ -74,8 +74,32 @@ export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChan
           </div>
         </div>
 
+        {/* Link Previews Toggle */}
+        <div className="mb-6 pb-6 border-b border-gray-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Link size={20} className="text-primary" />
+            <h4 className="text-primary text-sm font-semibold uppercase tracking-wide">Link Previews</h4>
+          </div>
+          
+          <div className="flex items-center justify-between p-4 bg-bg-input rounded-lg border border-gray-700">
+            <div>
+              <div className="text-sm text-gray-200 mb-1">Show Link Previews</div>
+              <div className="text-xs text-gray-400">Display rich previews for shared links</div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showLinkPreviews}
+                onChange={(e) => onLinkPreviewsChange(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+            </label>
+          </div>
+        </div>
+
         <div className="text-xs text-gray-500 text-center mt-8">
-          Font size preference is saved automatically
+          Settings are saved automatically
         </div>
       </div>
     </div>

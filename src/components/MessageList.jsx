@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Download, FileText } from 'lucide-react';
+import { Check, FileText } from 'lucide-react';
 import { formatMessageContent, getColor } from '../utils/helpers';
 import MediaModal from './MediaModal';
+import LinkPreview from './LinkPreview';
 
-export default function MessageList({ messages, searchQuery, highlightId }) {
+export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews }) {
   const highlightRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
 
@@ -165,6 +166,15 @@ export default function MessageList({ messages, searchQuery, highlightId }) {
                     className="inline whitespace-pre-wrap break-words"
                     dangerouslySetInnerHTML={{ __html: content + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' }}
                   />
+                )}
+
+                {/* Render link previews */}
+                {showLinkPreviews && item.links && item.links.length > 0 && (
+                  <div className="mt-1">
+                    {item.links.map((link, idx) => (
+                      <LinkPreview key={idx} url={link} />
+                    ))}
+                  </div>
                 )}
                 
                 <div className="absolute right-2 bottom-1 inline-flex items-center gap-0.5 text-[11px] leading-none text-gray-500 opacity-95">

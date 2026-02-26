@@ -9,7 +9,7 @@ import SettingsDrawer from './SettingsDrawer';
 import FilterDrawer from './FilterDrawer';
 import LinksDrawer from './LinksDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -21,7 +21,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
   const hasActiveFilter = dateRange.start || dateRange.end || mediaOnly;
 
   return (
-    <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-[200] transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
+    <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-0 transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
       open ? 'translate-x-0' : '-translate-x-full'
     } fixed md:relative h-full`}>
       <header className="h-[60px] bg-bg-header backdrop-blur-md px-4 py-2.5 flex justify-between items-center flex-shrink-0">
@@ -125,6 +125,8 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         onClose={() => setActiveDrawer(null)}
         fontSize={fontSize}
         onFontSizeChange={onFontSizeChange}
+        showLinkPreviews={showLinkPreviews}
+        onLinkPreviewsChange={onLinkPreviewsChange}
       />
       <InfoDrawer 
         open={activeDrawer === 'info'} 

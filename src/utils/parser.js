@@ -169,6 +169,10 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
                        attachedFilename !== null ||
                        /\.(jpg|jpeg|png|gif|mp4|pdf|doc|docx|zip|rar)$/i.test(content);
 
+      // Extract links from content
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      const links = content.match(urlRegex) || [];
+
       const message = {
         type: 'msg',
         id: idx,
@@ -179,7 +183,8 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
         timestamp: timestamp,
         hasMedia: hasMedia,
         mediaFile: mediaFile, // Add media file data
-        mediaType: mediaType  // Add media type
+        mediaType: mediaType,  // Add media type
+        links: links // Add extracted links
       };
 
       messages.push(message);
