@@ -4,7 +4,7 @@ import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
 
-export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage }) {
+export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange }) {
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -51,6 +51,8 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
     }
   };
 
+  const hasActiveFilter = dateRange && (dateRange.start || dateRange.end);
+
   return (
     <main className="flex-1 flex flex-col bg-bg-main relative border-l border-gray-700 z-10">
       <div 
@@ -78,6 +80,23 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
           resultCount={searchResults.length}
           currentIndex={searchPointer}
         />
+      )}
+
+      {/* Active Filter Banner */}
+      {hasActiveFilter && (
+        <div className="bg-primary/10 border-b border-primary/30 px-4 py-2 flex items-center justify-between z-20">
+          <div className="flex items-center gap-2 text-sm text-primary">
+            <span className="font-medium">Date Filter Active:</span>
+            <span>
+              {dateRange.start && `From ${new Date(dateRange.start).toLocaleDateString()}`}
+              {dateRange.start && dateRange.end && ' - '}
+              {dateRange.end && `To ${new Date(dateRange.end).toLocaleDateString()}`}
+            </span>
+          </div>
+          <span className="text-xs text-gray-400">
+            {messages.filter(m => m.type === 'msg').length} messages
+          </span>
+        </div>
       )}
 
       <div 

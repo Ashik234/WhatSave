@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, Settings } from 'lucide-react';
+import { ChartPie, Info, Moon, Settings, Filter } from 'lucide-react';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
 import ProfileDrawer from './ProfileDrawer';
 import StatsDrawer from './StatsDrawer';
 import InfoDrawer from './InfoDrawer';
 import SettingsDrawer from './SettingsDrawer';
+import FilterDrawer from './FilterDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, showToast }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, showToast }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -15,6 +16,8 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
     await onFileLoad(file, displayName);
     setChatLoaded(true);
   };
+
+  const hasActiveFilter = dateRange.start || dateRange.end;
 
   return (
     <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-[200] transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
@@ -29,6 +32,15 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
           <img src={profileImage} alt="Me" className="w-10 h-10 rounded-full object-cover" />
         </div>
         <div className="flex gap-2">
+          <button 
+            onClick={() => setActiveDrawer('filter')} 
+            title="Filter Messages"
+            className={`bg-transparent border-none text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 ${
+              hasActiveFilter ? 'text-primary' : 'text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            <Filter size={24} />
+          </button>
           <button 
             onClick={() => setActiveDrawer('stats')} 
             title="Analytics"
@@ -78,6 +90,14 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         profileImage={profileImage}
         onImageChange={onProfileImageChange}
         showToast={showToast}
+      />
+      <FilterDrawer 
+        open={activeDrawer === 'filter'} 
+        onClose={() => setActiveDrawer(null)}
+        dateRange={dateRange}
+        onDateRangeChange={onDateRangeChange}
+        onClearFilter={onClearDateFilter}
+        messages={messages}
       />
       <StatsDrawer 
         open={activeDrawer === 'stats'} 

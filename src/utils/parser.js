@@ -68,13 +68,17 @@ function parseChatData(text, myName, filename) {
       senderStats[sender] = (senderStats[sender] || 0) + 1;
       messageOnlyCount++;
 
+      // Parse timestamp for filtering
+      const timestamp = parseMessageTimestamp(rawTime);
+
       const message = {
         type: 'msg',
         id: idx,
         time: extractTimePart(rawTime),
         sender,
         content,
-        isMe: isMeSender(sender, myName)
+        isMe: isMeSender(sender, myName),
+        timestamp: timestamp // Add timestamp for date filtering
       };
 
       messages.push(message);
@@ -98,6 +102,64 @@ function parseChatData(text, myName, filename) {
     },
     chatName: cleanName
   };
+}
+
+function parseMessageTimestamp(rawTime) {
+  // Parse date and time from WhatsApp format
+  const dateMatch = rawTime.match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})/);
+  const timeMatch = rawTime.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s?([APap][Mm]))?/);
+  
+  if (!dateMatch || !timeMatch) return null;
+
+  let [, part1, part2, part3] = dateMatch;
+  let [, hours, minutes, seconds, meridiem] = timeMatch;
+
+  // Determine date format (assume DMY for most locales, MDY for US)
+  let day, month, year;
+  
+  if (part1.length === 4) {
+    // YMD format
+    year = parseInt(part1);
+    month = parseInt(part2);
+    day = parseInt(part3);
+  } else if (parseInt(part1) > 12) {
+    // DMY format (day > 12)
+    day = parseInt(part1);
+    month = parseInt(part2);
+    year = parseInt(part3);
+  } else if (parseInt(part2) > 12) {
+    // MDY format (month > 12 impossible, so this is day)
+    month = parseInt(part1);
+    day = parseInt(part2);
+    year = parseInt(part3);
+  } else {
+    // Ambiguous, assume DMY (most common)
+    day = parseInt(part1);
+    month = parseInt(part2);
+    year = parseInt(part3);
+  }
+
+  // Normalize year
+  if (year < 100) {
+    year = year >= 70 ? year + 1900 : year + 2000;
+  }
+
+  // Convert 12-hour to 24-hour if needed
+  let hour = parseInt(hours);
+  if (meridiem) {
+    const isPM = meridiem.toLowerCase() === 'pm';
+    if (isPM && hour !== 12) hour += 12;
+    if (!isPM && hour === 12) hour = 0;
+  }
+
+  const minute = parseInt(minutes);
+  const second = seconds ? parseInt(seconds) : 0;
+
+  try {
+    return new Date(year, month - 1, day, hour, minute, second).getTime();
+  } catch {
+    return null;
+  }
 }
 
 function extractDatePart(rawTime) {

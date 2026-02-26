@@ -8,7 +8,7 @@ This is the React version of Obsidian WhatsApp Chat Viewer, built with Tailwind 
 
 ## Live Demo
 
-🚀 [View Live Demo](https://your-app-name.vercel.app) _(Update after deployment)_
+🚀 [View Live Demo](https://whatsapp-chat-viewer-drab.vercel.app)
 
 
 ## Setup

@@ -10,6 +10,8 @@ function App() {
   const [theme, setTheme] = useState('dark');
   const [fontSize, setFontSize] = useState(14); // Default font size
   const [messages, setMessages] = useState([]);
+  const [filteredMessages, setFilteredMessages] = useState([]);
+  const [dateRange, setDateRange] = useState({ start: null, end: null });
   const [stats, setStats] = useState({ total: 0, media: 0, senders: {} });
   const [chatInfo, setChatInfo] = useState({ name: 'Welcome', meta: 'Obsidian' });
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -32,6 +34,38 @@ function App() {
     localStorage.setItem('fontSize', fontSize.toString());
   }, [fontSize]);
 
+  useEffect(() => {
+    // Apply date range filter
+    if (!dateRange.start && !dateRange.end) {
+      setFilteredMessages(messages);
+      return;
+    }
+
+    const filtered = messages.filter(msg => {
+      if (msg.type === 'date') return true; // Keep date markers
+      if (!msg.timestamp) return true; // Keep messages without timestamp
+      
+      const msgDate = new Date(msg.timestamp);
+      const start = dateRange.start ? new Date(dateRange.start) : null;
+      const end = dateRange.end ? new Date(dateRange.end) : null;
+
+      if (start && end) {
+        return msgDate >= start && msgDate <= end;
+      } else if (start) {
+        return msgDate >= start;
+      } else if (end) {
+        return msgDate <= end;
+      }
+      return true;
+    });
+
+    setFilteredMessages(filtered);
+    
+    // Update stats for filtered messages
+    const messageCount = filtered.filter(m => m.type === 'msg').length;
+    showToast(`Showing ${messageCount} messages`);
+  }, [dateRange, messages]);
+
   const showToast = (message) => {
     setToast({ show: true, message });
     setTimeout(() => setToast({ show: false, message: '' }), 2000);
@@ -41,11 +75,13 @@ function App() {
     try {
       const result = await parseChat(file, displayName);
       setMessages(result.messages);
+      setFilteredMessages(result.messages);
       setStats(result.stats);
       setChatInfo({
         name: result.chatName,
         meta: `${result.stats.total.toLocaleString()} messages`
       });
+      setDateRange({ start: null, end: null }); // Reset filter
       if (window.innerWidth <= 800) setSidebarOpen(false);
     } catch (error) {
       showToast(`Error: ${error.message}`);
@@ -59,6 +95,15 @@ function App() {
   const handleFontSizeChange = (newSize) => {
     setFontSize(newSize);
     showToast(`Font size: ${newSize}px`);
+  };
+
+  const handleDateRangeChange = (start, end) => {
+    setDateRange({ start, end });
+  };
+
+  const clearDateFilter = () => {
+    setDateRange({ start: null, end: null });
+    showToast('Date filter cleared');
   };
 
   return (
@@ -76,6 +121,9 @@ function App() {
           onThemeToggle={toggleTheme}
           fontSize={fontSize}
           onFontSizeChange={handleFontSizeChange}
+          dateRange={dateRange}
+          onDateRangeChange={handleDateRangeChange}
+          onClearDateFilter={clearDateFilter}
           showToast={showToast}
         />
         {sidebarOpen && (
@@ -86,12 +134,13 @@ function App() {
           />
         )}
         <ChatInterface
-          messages={messages}
+          messages={filteredMessages}
           chatInfo={chatInfo}
           onMenuToggle={() => setSidebarOpen(true)}
           showToast={showToast}
           profileImage={profileImage}
           fontSize={fontSize}
+          dateRange={dateRange}
         />
         <Toast show={toast.show} message={toast.message} />
       </div>
