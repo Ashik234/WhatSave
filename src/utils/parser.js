@@ -5,10 +5,13 @@ const colorMap = {};
 
 export async function parseChat(file, myName) {
   let rawText = '';
+  let mediaFiles = {};
 
   if (file.name.toLowerCase().endsWith('.zip')) {
     const zip = new JSZip();
     const contents = await zip.loadAsync(file);
+    
+    // Find the chat text file
     const chatFile = Object.keys(contents.files).find(
       (n) => n.toLowerCase().endsWith('.txt') && !n.startsWith('__MACOSX')
     );
@@ -18,11 +21,55 @@ export async function parseChat(file, myName) {
     }
 
     rawText = await contents.files[chatFile].async('string');
+
+    // Extract all media files
+    const mediaExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.mp4', '.mov', '.avi', '.webp', '.pdf', '.doc', '.docx'];
+    
+    for (const filename of Object.keys(contents.files)) {
+      const file = contents.files[filename];
+      
+      // Skip directories and system files
+      if (file.dir || filename.startsWith('__MACOSX') || filename.startsWith('.')) continue;
+      
+      const ext = filename.toLowerCase().substring(filename.lastIndexOf('.'));
+      if (mediaExtensions.includes(ext)) {
+        try {
+          // Get just the filename without path
+          const basename = filename.split('/').pop();
+          
+          // For images and videos, create object URLs
+          if (['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
+            const blob = await file.async('blob');
+            mediaFiles[basename] = {
+              url: URL.createObjectURL(blob),
+              type: 'image',
+              filename: basename
+            };
+          } else if (['.mp4', '.mov', '.avi'].includes(ext)) {
+            const blob = await file.async('blob');
+            mediaFiles[basename] = {
+              url: URL.createObjectURL(blob),
+              type: 'video',
+              filename: basename
+            };
+          } else {
+            // For other files, just store metadata
+            mediaFiles[basename] = {
+              type: 'file',
+              filename: basename,
+              size: file._data?.uncompressedSize || 0
+            };
+          }
+        } catch (error) {
+          console.warn(`Failed to load media file: ${filename}`, error);
+        }
+      }
+    }
   } else {
     rawText = await readFile(file);
   }
 
-  return parseChatData(rawText, myName, file.name);
+  return parseChatData(rawText, myName, file.name, mediaFiles);
 }
 
 function readFile(file) {
@@ -34,7 +81,7 @@ function readFile(file) {
   });
 }
 
-function parseChatData(text, myName, filename) {
+function parseChatData(text, myName, filename, mediaFiles = {}) {
   const messages = [];
   let messageOnlyCount = 0;
   let mediaCount = 0;
@@ -60,9 +107,42 @@ function parseChatData(text, myName, filename) {
         lastDate = dateStr;
       }
 
+      // Check for media omitted
       if (/^<media omitted>$/i.test(content.trim())) {
         content = '[Media omitted]';
         mediaCount++;
+      }
+
+      // Check for file attachments
+      // Pattern 1: "IMG-20230706-WA0073.jpg (file attached)"
+      // Pattern 2: "IMG-20230706-WA0073.jpg"
+      let mediaFile = null;
+      let mediaType = null;
+      let attachedFilename = null;
+
+      // First check for "(file attached)" pattern
+      const fileAttachmentMatch = content.match(/^(.+?)\s*\(file attached\)$/i);
+      if (fileAttachmentMatch) {
+        attachedFilename = fileAttachmentMatch[1].trim();
+      } else {
+        // Check if the entire content is just a filename with media extension
+        const mediaExtensions = /\.(jpg|jpeg|png|gif|webp|mp4|mov|avi|pdf|doc|docx|zip|rar)$/i;
+        if (mediaExtensions.test(content.trim()) && !content.includes(' ')) {
+          attachedFilename = content.trim();
+        }
+      }
+
+      if (attachedFilename) {
+        // Check if we have this file in our media files
+        if (mediaFiles[attachedFilename]) {
+          mediaFile = mediaFiles[attachedFilename];
+          mediaType = mediaFile.type;
+          mediaCount++;
+        } else {
+          // File mentioned but not found in ZIP
+          content = `📎 ${attachedFilename}`;
+          mediaCount++;
+        }
       }
 
       senderStats[sender] = (senderStats[sender] || 0) + 1;
@@ -73,6 +153,7 @@ function parseChatData(text, myName, filename) {
 
       // Check if message has media
       const hasMedia = /\[Media omitted\]/i.test(content) || 
+                       attachedFilename !== null ||
                        /\.(jpg|jpeg|png|gif|mp4|pdf|doc|docx|zip|rar)$/i.test(content);
 
       const message = {
@@ -82,8 +163,10 @@ function parseChatData(text, myName, filename) {
         sender,
         content,
         isMe: isMeSender(sender, myName),
-        timestamp: timestamp, // Add timestamp for date filtering
-        hasMedia: hasMedia // Add media flag for media filtering
+        timestamp: timestamp,
+        hasMedia: hasMedia,
+        mediaFile: mediaFile, // Add media file data
+        mediaType: mediaType  // Add media type
       };
 
       messages.push(message);

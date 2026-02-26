@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Download, FileText } from 'lucide-react';
 import { formatMessageContent, getColor } from '../utils/helpers';
 
 export default function MessageList({ messages, searchQuery, highlightId }) {
@@ -12,6 +12,66 @@ export default function MessageList({ messages, searchQuery, highlightId }) {
   }, [highlightId]);
 
   let lastSender = null;
+
+  const renderMediaContent = (message) => {
+    if (!message.mediaFile) return null;
+
+    const { mediaFile, mediaType } = message;
+
+    if (mediaType === 'image') {
+      return (
+        <div className="mt-2 mb-1">
+          <img 
+            src={mediaFile.url} 
+            alt={mediaFile.filename}
+            className="max-w-full rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+            style={{ maxHeight: '300px', objectFit: 'contain' }}
+            onClick={() => window.open(mediaFile.url, '_blank')}
+            loading="lazy"
+          />
+          <div className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+            <span>{mediaFile.filename}</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (mediaType === 'video') {
+      return (
+        <div className="mt-2 mb-1">
+          <video 
+            src={mediaFile.url}
+            controls
+            className="max-w-full rounded-lg"
+            style={{ maxHeight: '300px' }}
+          >
+            Your browser does not support the video tag.
+          </video>
+          <div className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+            <span>{mediaFile.filename}</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (mediaType === 'file') {
+      return (
+        <div className="mt-2 mb-1 p-3 bg-black/10 rounded-lg flex items-center gap-3">
+          <FileText size={32} className="text-gray-400 flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium truncate">{mediaFile.filename}</div>
+            {mediaFile.size > 0 && (
+              <div className="text-xs text-gray-400">
+                {(mediaFile.size / 1024).toFixed(1)} KB
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <div className="flex flex-col w-full">
@@ -57,10 +117,18 @@ export default function MessageList({ messages, searchQuery, highlightId }) {
                   {item.sender}
                 </div>
               )}
-              <span 
-                className="inline whitespace-pre-wrap break-words"
-                dangerouslySetInnerHTML={{ __html: content + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' }}
-              />
+              
+              {/* Render media if available */}
+              {renderMediaContent(item)}
+              
+              {/* Render text content if not a pure media message */}
+              {!item.mediaFile && (
+                <span 
+                  className="inline whitespace-pre-wrap break-words"
+                  dangerouslySetInnerHTML={{ __html: content + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' }}
+                />
+              )}
+              
               <div className="absolute right-2 bottom-1 inline-flex items-center gap-0.5 text-[11px] leading-none text-gray-500 opacity-95">
                 <span>{item.time}</span>
                 {item.isMe && (
