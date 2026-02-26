@@ -8,7 +8,7 @@ import InfoDrawer from './InfoDrawer';
 import SettingsDrawer from './SettingsDrawer';
 import FilterDrawer from './FilterDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, showToast }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -17,7 +17,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
     setChatLoaded(true);
   };
 
-  const hasActiveFilter = dateRange.start || dateRange.end;
+  const hasActiveFilter = dateRange.start || dateRange.end || mediaOnly;
 
   return (
     <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-[200] transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
@@ -98,6 +98,8 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         onDateRangeChange={onDateRangeChange}
         onClearFilter={onClearDateFilter}
         messages={messages}
+        mediaOnly={mediaOnly}
+        onMediaOnlyChange={onMediaOnlyChange}
       />
       <StatsDrawer 
         open={activeDrawer === 'stats'} 

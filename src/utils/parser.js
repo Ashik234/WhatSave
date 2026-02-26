@@ -71,6 +71,10 @@ function parseChatData(text, myName, filename) {
       // Parse timestamp for filtering
       const timestamp = parseMessageTimestamp(rawTime);
 
+      // Check if message has media
+      const hasMedia = /\[Media omitted\]/i.test(content) || 
+                       /\.(jpg|jpeg|png|gif|mp4|pdf|doc|docx|zip|rar)$/i.test(content);
+
       const message = {
         type: 'msg',
         id: idx,
@@ -78,7 +82,8 @@ function parseChatData(text, myName, filename) {
         sender,
         content,
         isMe: isMeSender(sender, myName),
-        timestamp: timestamp // Add timestamp for date filtering
+        timestamp: timestamp, // Add timestamp for date filtering
+        hasMedia: hasMedia // Add media flag for media filtering
       };
 
       messages.push(message);

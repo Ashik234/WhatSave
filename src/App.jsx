@@ -8,10 +8,11 @@ import { parseChat } from './utils/parser';
 function App() {
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState('dark');
-  const [fontSize, setFontSize] = useState(14); // Default font size
+  const [fontSize, setFontSize] = useState(14);
   const [messages, setMessages] = useState([]);
   const [filteredMessages, setFilteredMessages] = useState([]);
   const [dateRange, setDateRange] = useState({ start: null, end: null });
+  const [mediaOnly, setMediaOnly] = useState(false);
   const [stats, setStats] = useState({ total: 0, media: 0, senders: {} });
   const [chatInfo, setChatInfo] = useState({ name: 'Welcome', meta: 'Obsidian' });
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,7 +23,6 @@ function App() {
     setTimeout(() => setLoading(false), 800);
     if (window.innerWidth <= 800) setSidebarOpen(false);
     
-    // Load saved font size from localStorage
     const savedFontSize = localStorage.getItem('fontSize');
     if (savedFontSize) {
       setFontSize(parseInt(savedFontSize));
@@ -30,41 +30,49 @@ function App() {
   }, []);
 
   useEffect(() => {
-    // Save font size to localStorage whenever it changes
     localStorage.setItem('fontSize', fontSize.toString());
   }, [fontSize]);
 
   useEffect(() => {
-    // Apply date range filter
-    if (!dateRange.start && !dateRange.end) {
-      setFilteredMessages(messages);
-      return;
+    // Apply filters
+    let filtered = messages;
+
+    // Date range filter
+    if (dateRange.start || dateRange.end) {
+      filtered = filtered.filter(msg => {
+        if (msg.type === 'date') return true;
+        if (!msg.timestamp) return true;
+        
+        const msgDate = new Date(msg.timestamp);
+        const start = dateRange.start ? new Date(dateRange.start) : null;
+        const end = dateRange.end ? new Date(dateRange.end) : null;
+
+        if (start && end) {
+          return msgDate >= start && msgDate <= end;
+        } else if (start) {
+          return msgDate >= start;
+        } else if (end) {
+          return msgDate <= end;
+        }
+        return true;
+      });
     }
 
-    const filtered = messages.filter(msg => {
-      if (msg.type === 'date') return true; // Keep date markers
-      if (!msg.timestamp) return true; // Keep messages without timestamp
-      
-      const msgDate = new Date(msg.timestamp);
-      const start = dateRange.start ? new Date(dateRange.start) : null;
-      const end = dateRange.end ? new Date(dateRange.end) : null;
-
-      if (start && end) {
-        return msgDate >= start && msgDate <= end;
-      } else if (start) {
-        return msgDate >= start;
-      } else if (end) {
-        return msgDate <= end;
-      }
-      return true;
-    });
+    // Media filter
+    if (mediaOnly) {
+      filtered = filtered.filter(msg => {
+        if (msg.type === 'date') return true;
+        return msg.hasMedia;
+      });
+    }
 
     setFilteredMessages(filtered);
     
-    // Update stats for filtered messages
     const messageCount = filtered.filter(m => m.type === 'msg').length;
-    showToast(`Showing ${messageCount} messages`);
-  }, [dateRange, messages]);
+    if (dateRange.start || dateRange.end || mediaOnly) {
+      showToast(`Showing ${messageCount} messages`);
+    }
+  }, [dateRange, mediaOnly, messages]);
 
   const showToast = (message) => {
     setToast({ show: true, message });
@@ -81,7 +89,8 @@ function App() {
         name: result.chatName,
         meta: `${result.stats.total.toLocaleString()} messages`
       });
-      setDateRange({ start: null, end: null }); // Reset filter
+      setDateRange({ start: null, end: null });
+      setMediaOnly(false);
       if (window.innerWidth <= 800) setSidebarOpen(false);
     } catch (error) {
       showToast(`Error: ${error.message}`);
@@ -101,9 +110,14 @@ function App() {
     setDateRange({ start, end });
   };
 
+  const handleMediaOnlyChange = (value) => {
+    setMediaOnly(value);
+  };
+
   const clearDateFilter = () => {
     setDateRange({ start: null, end: null });
-    showToast('Date filter cleared');
+    setMediaOnly(false);
+    showToast('Filters cleared');
   };
 
   return (
@@ -124,6 +138,8 @@ function App() {
           dateRange={dateRange}
           onDateRangeChange={handleDateRangeChange}
           onClearDateFilter={clearDateFilter}
+          mediaOnly={mediaOnly}
+          onMediaOnlyChange={handleMediaOnlyChange}
           showToast={showToast}
         />
         {sidebarOpen && (
@@ -141,6 +157,7 @@ function App() {
           profileImage={profileImage}
           fontSize={fontSize}
           dateRange={dateRange}
+          mediaOnly={mediaOnly}
         />
         <Toast show={toast.show} message={toast.message} />
       </div>
