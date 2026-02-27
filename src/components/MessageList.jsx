@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, FileText, Copy } from 'lucide-react';
+import { Check, FileText } from 'lucide-react';
+import { CopyIcon } from '@/components/ui/copy';
+import { Button } from '@/components/ui/button';
 import { formatMessageContent, getColor } from '../utils/helpers';
 import MediaModal from './MediaModal';
 import LinkPreview from './LinkPreview';
@@ -159,13 +161,15 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
             >
               {/* Copy button */}
               {hoveredMessageId === item.id && item.content && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => copyMessage(item)}
-                  className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg transition-all z-10 opacity-0 group-hover:opacity-100`}
+                  className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg transition-all z-10 opacity-0 group-hover:opacity-100 h-7 w-7`}
                   title="Copy message"
                 >
-                  <Copy size={14} />
-                </button>
+                  <CopyIcon size={14} />
+                </Button>
               )}
               
               <div className={`rounded-lg relative text-sm leading-[19px] text-gray-200 shadow-sm min-w-[80px] break-words border-0 w-fit max-w-full block py-1.5 px-2 ${

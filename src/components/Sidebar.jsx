@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, Settings, Filter, Link2 } from 'lucide-react';
+import { ChartPie, Info, Moon, Filter, Link2 } from 'lucide-react';
+import { SettingsIcon } from '@/components/ui/settings';
+import { Button } from '@/components/ui/button';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
 import ProfileDrawer from './ProfileDrawer';
@@ -33,50 +35,62 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
           <img src={profileImage} alt="Me" className="w-10 h-10 rounded-full object-cover" />
         </div>
         <div className="flex gap-2">
-          <button 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setActiveDrawer('links')} 
             title="Shared Links"
-            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+            className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
             <Link2 size={24} />
-          </button>
-          <button 
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setActiveDrawer('filter')} 
             title="Filter Messages"
-            className={`bg-transparent border-none text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 ${
+            className={`hover:bg-white/5 ${
               hasActiveFilter ? 'text-primary' : 'text-gray-400 hover:text-gray-200'
             }`}
           >
             <Filter size={24} />
-          </button>
-          <button 
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setActiveDrawer('stats')} 
             title="Analytics"
-            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+            className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
             <ChartPie size={24} />
-          </button>
-          <button 
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setActiveDrawer('settings')} 
             title="Settings"
-            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+            className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <Settings size={24} />
-          </button>
-          <button 
+            <SettingsIcon size={24} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setActiveDrawer('info')} 
             title="App Info"
-            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+            className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
             <Info size={24} />
-          </button>
-          <button 
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onThemeToggle} 
             title="Toggle Theme"
-            className="bg-transparent border-none text-gray-400 text-2xl cursor-pointer p-2 rounded-full transition-colors hover:bg-white/5 hover:text-gray-200"
+            className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
             <Moon size={24} />
-          </button>
+          </Button>
         </div>
       </header>
 

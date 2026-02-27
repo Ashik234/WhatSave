@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileUp, CheckCircle, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function UploadPanel({ onLoad, showToast }) {
   const [displayName, setDisplayName] = useState('');
@@ -107,15 +108,15 @@ export default function UploadPanel({ onLoad, showToast }) {
           )}
         </p>
         <input type="file" id="file-input" accept=".txt,.zip" hidden onChange={handleFileChange} />
-        <button 
-          className="btn-secondary"
+        <Button 
+          variant="secondary"
           onClick={() => document.getElementById('file-input').click()}
         >
           Browse
-        </button>
+        </Button>
       </div>
 
-      <button className="btn-primary" onClick={handleSubmit}>Load Chat</button>
+      <Button className="w-full" onClick={handleSubmit}>Load Chat</Button>
       
       <div className="bg-primary/10 text-primary py-2.5 px-3 rounded-lg text-xs text-center flex items-center justify-center gap-2 font-medium">
         <ShieldCheck size={16} fill="currentColor" /> Processed 100% Locally

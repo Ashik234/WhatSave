@@ -1,15 +1,18 @@
 import { ArrowLeft, ChevronUp, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function SearchToolbar({ query, onQueryChange, onClose, onNav, resultCount, currentIndex }) {
   return (
     <div className="h-[60px] bg-bg-header border-b border-gray-700 flex items-center px-4 gap-4 z-[19] animate-[slideDown_0.2s_ease]">
       <div className="flex-1 bg-bg-input h-10 rounded-lg flex items-center px-3 gap-2.5">
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="bg-transparent border-none text-gray-400 cursor-pointer text-xl"
+          className="text-gray-400 hover:text-gray-200 h-8 w-8"
         >
           <ArrowLeft size={20} />
-        </button>
+        </Button>
         <input 
           type="text" 
           placeholder="Search messages..." 
@@ -21,18 +24,22 @@ export default function SearchToolbar({ query, onQueryChange, onClose, onNav, re
       </div>
       <div className="flex gap-1 items-center text-gray-400 text-sm whitespace-nowrap">
         <span>{resultCount > 0 ? `${currentIndex + 1}/${resultCount}` : resultCount === 0 && query ? 'No matches' : ''}</span>
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => onNav('up')}
-          className="bg-transparent border-none text-gray-200 cursor-pointer text-xl p-1 rounded-full hover:bg-white/5"
+          className="text-gray-200 hover:bg-white/5 h-8 w-8"
         >
           <ChevronUp size={20} />
-        </button>
-        <button 
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => onNav('down')}
-          className="bg-transparent border-none text-gray-200 cursor-pointer text-xl p-1 rounded-full hover:bg-white/5"
+          className="text-gray-200 hover:bg-white/5 h-8 w-8"
         >
           <ChevronDown size={20} />
-        </button>
+        </Button>
       </div>
     </div>
   );

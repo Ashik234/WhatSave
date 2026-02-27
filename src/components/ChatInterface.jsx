@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Smile, Plus, Mic, ArrowUp } from 'lucide-react';
+import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
+import { ArrowUpIcon } from '@/components/ui/arrow-up';
+import { Button } from '@/components/ui/button';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
@@ -154,29 +156,30 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
 
         {/* Scroll to Top Button */}
         {showScrollTop && (
-          <button
+          <Button
             onClick={scrollToTop}
+            size="icon"
             className="fixed bottom-24 right-8 bg-primary hover:bg-primary/90 text-white p-3 rounded-full shadow-lg transition-all z-50 animate-fade-in"
             title="Scroll to top"
           >
-            <ArrowUp size={24} />
-          </button>
+            <ArrowUpIcon size={24} />
+          </Button>
         )}
       </div>
 
       <footer className="h-[62px] bg-bg-header flex items-center px-3 gap-3 border-l border-gray-700 z-0">
-        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+        <Button variant="ghost" size="icon" className="text-gray-400 hover:text-gray-200">
           <Smile size={26} />
-        </button>
-        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+        </Button>
+        <Button variant="ghost" size="icon" className="text-gray-400 hover:text-gray-200">
           <Plus size={26} />
-        </button>
+        </Button>
         <div className="flex-1 bg-bg-input h-[42px] rounded-lg px-4 py-3 text-gray-400 cursor-text text-[15px]">
           Type a message
         </div>
-        <button className="bg-transparent border-none text-gray-400 text-[26px] cursor-pointer">
+        <Button variant="ghost" size="icon" className="text-gray-400 hover:text-gray-200">
           <Mic size={26} />
-        </button>
+        </Button>
       </footer>
     </main>
   );
