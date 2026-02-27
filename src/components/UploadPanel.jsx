@@ -5,12 +5,42 @@ export default function UploadPanel({ onLoad, showToast }) {
   const [displayName, setDisplayName] = useState('');
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
       setFileName(selectedFile.name);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const droppedFile = e.dataTransfer.files?.[0];
+    if (droppedFile) {
+      const fileExt = droppedFile.name.split('.').pop().toLowerCase();
+      if (fileExt === 'txt' || fileExt === 'zip') {
+        setFile(droppedFile);
+        setFileName(droppedFile.name);
+      } else {
+        showToast('Please drop a .txt or .zip file');
+      }
     }
   };
 
@@ -46,13 +76,20 @@ export default function UploadPanel({ onLoad, showToast }) {
 
       <div 
         className={`border-2 border-dashed rounded-2xl p-10 text-center text-gray-400 transition-all cursor-pointer flex-1 flex flex-col justify-center items-center ${
-          fileName ? 'border-primary bg-primary/10' : 'border-gray-700 hover:border-primary hover:bg-primary/5'
+          isDragging 
+            ? 'border-primary bg-primary/20 scale-[1.02]' 
+            : fileName 
+              ? 'border-primary bg-primary/10' 
+              : 'border-gray-700 hover:border-primary hover:bg-primary/5'
         }`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
       >
         {fileName ? (
           <CheckCircle size={48} className="mb-4 text-primary" />
         ) : (
-          <FileUp size={48} className="mb-4 text-gray-500" />
+          <FileUp size={48} className={`mb-4 transition-all ${isDragging ? 'text-primary scale-110' : 'text-gray-500'}`} />
         )}
         <p className="text-gray-400">
           {fileName ? (
@@ -61,6 +98,8 @@ export default function UploadPanel({ onLoad, showToast }) {
               <br />
               <span className="text-xs opacity-70">Ready</span>
             </>
+          ) : isDragging ? (
+            <strong className="text-primary">Drop file here</strong>
           ) : (
             <>
               Drop <strong>.txt</strong> or <strong>.zip</strong>
