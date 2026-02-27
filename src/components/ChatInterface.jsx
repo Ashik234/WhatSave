@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
@@ -10,6 +10,20 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   const [searchResults, setSearchResults] = useState([]);
   const [searchPointer, setSearchPointer] = useState(-1);
   const viewportRef = useRef(null);
+  const hasScrolledRef = useRef(false);
+
+  // Auto-scroll to bottom when messages are first loaded
+  useEffect(() => {
+    if (messages.length > 0 && viewportRef.current && !hasScrolledRef.current) {
+      viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
+      hasScrolledRef.current = true;
+    }
+  }, [messages]);
+
+  // Reset scroll flag when chat changes (chatInfo changes)
+  useEffect(() => {
+    hasScrolledRef.current = false;
+  }, [chatInfo]);
 
   const handleSearch = (query) => {
     setSearchQuery(query);
