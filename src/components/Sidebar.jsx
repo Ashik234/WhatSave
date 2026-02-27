@@ -21,9 +21,9 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
   const hasActiveFilter = dateRange.start || dateRange.end || mediaOnly;
 
   return (
-    <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col z-0 transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
+    <aside className={`w-[400px] min-w-[320px] bg-bg-sidebar border-r border-gray-700 flex flex-col transition-transform duration-[350ms] ease-[cubic-bezier(0.19,1,0.22,1)] md:translate-x-0 ${
       open ? 'translate-x-0' : '-translate-x-full'
-    } fixed md:relative h-full`}>
+    } fixed md:relative h-full z-[1000]`}>
       <header className="h-[60px] bg-bg-header backdrop-blur-md px-4 py-2.5 flex justify-between items-center flex-shrink-0">
         <div 
           className="cursor-pointer transition-opacity hover:opacity-80"

@@ -155,7 +155,7 @@ function App() {
           onLinkPreviewsChange={setShowLinkPreviews}
         />
         {sidebarOpen && (
-          <button 
+          <div 
             className="fixed inset-0 bg-black/40 z-[999] md:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
