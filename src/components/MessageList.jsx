@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, FileText } from 'lucide-react';
+import { Check, FileText, Copy } from 'lucide-react';
 import { formatMessageContent, getColor } from '../utils/helpers';
 import MediaModal from './MediaModal';
 import LinkPreview from './LinkPreview';
+import Toast from './Toast';
 
 export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews }) {
   const highlightRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
+  const [hoveredMessageId, setHoveredMessageId] = useState(null);
+  const [toast, setToast] = useState({ show: false, message: '' });
 
   useEffect(() => {
     if (highlightId !== undefined && highlightRef.current) {
@@ -25,6 +28,15 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
   }, [selectedMedia]);
 
   let lastSender = null;
+
+  const copyMessage = async (message) => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setToast({ show: true, message: 'Message copied to clipboard' });
+    } catch (err) {
+      setToast({ show: true, message: 'Failed to copy message' });
+    }
+  };
 
   const openMediaModal = (mediaFile, mediaType) => {
     setSelectedMedia({
@@ -139,10 +151,23 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
               key={item.id}
               id={`msg-${item.id}`}
               ref={isHighlighted ? highlightRef : null}
-              className={`flex flex-col max-w-[65%] md:max-w-[min(65%,690px)] mb-0.5 relative ${
+              className={`flex flex-col max-w-[65%] md:max-w-[min(65%,690px)] mb-0.5 relative group ${
                 item.isMe ? 'self-end items-end' : 'self-start items-start'
               } ${isFirst ? 'mt-1.5' : ''}`}
+              onMouseEnter={() => setHoveredMessageId(item.id)}
+              onMouseLeave={() => setHoveredMessageId(null)}
             >
+              {/* Copy button */}
+              {hoveredMessageId === item.id && item.content && (
+                <button
+                  onClick={() => copyMessage(item)}
+                  className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg transition-all z-10 opacity-0 group-hover:opacity-100`}
+                  title="Copy message"
+                >
+                  <Copy size={14} />
+                </button>
+              )}
+              
               <div className={`rounded-lg relative text-sm leading-[19px] text-gray-200 shadow-sm min-w-[80px] break-words border-0 w-fit max-w-full block py-1.5 px-2 ${
                 item.isMe 
                   ? 'bg-msg-out rounded-tr-none' 
@@ -197,6 +222,14 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
         <MediaModal 
           media={selectedMedia}
           onClose={() => setSelectedMedia(null)}
+        />
+      )}
+
+      {/* Toast notification */}
+      {toast.show && (
+        <Toast 
+          message={toast.message}
+          onClose={() => setToast({ show: false, message: '' })}
         />
       )}
     </>
