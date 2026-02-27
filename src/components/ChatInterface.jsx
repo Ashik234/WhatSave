@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
+import { MessageCircle, Smile, Plus, Mic, ArrowUp } from 'lucide-react';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
@@ -9,6 +9,7 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searchPointer, setSearchPointer] = useState(-1);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const viewportRef = useRef(null);
   const hasScrolledRef = useRef(false);
 
@@ -24,6 +25,20 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   useEffect(() => {
     hasScrolledRef.current = false;
   }, [chatInfo]);
+
+  // Handle scroll to show/hide scroll-to-top button
+  const handleScroll = () => {
+    if (viewportRef.current) {
+      const scrollTop = viewportRef.current.scrollTop;
+      setShowScrollTop(scrollTop > 500);
+    }
+  };
+
+  const scrollToTop = () => {
+    if (viewportRef.current) {
+      viewportRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -118,6 +133,7 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
       <div 
         className="flex-1 overflow-y-auto px-[5%] py-5 relative z-10 messages-viewport"
         ref={viewportRef}
+        onScroll={handleScroll}
       >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 p-5">
@@ -134,6 +150,17 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
             highlightId={searchResults[searchPointer]}
             showLinkPreviews={showLinkPreviews}
           />
+        )}
+
+        {/* Scroll to Top Button */}
+        {showScrollTop && (
+          <button
+            onClick={scrollToTop}
+            className="fixed bottom-24 right-8 bg-primary hover:bg-primary/90 text-white p-3 rounded-full shadow-lg transition-all z-50 animate-fade-in"
+            title="Scroll to top"
+          >
+            <ArrowUp size={24} />
+          </button>
         )}
       </div>
 
