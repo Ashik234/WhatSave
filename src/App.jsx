@@ -17,7 +17,7 @@ function App() {
   const [dateRange, setDateRange] = useState({ start: null, end: null });
   const [mediaOnly, setMediaOnly] = useState(false);
   const [stats, setStats] = useState({ total: 0, media: 0, senders: {} });
-  const [chatInfo, setChatInfo] = useState({ name: 'Welcome', meta: 'Obsidian' });
+  const [chatInfo, setChatInfo] = useState({ name: 'Welcome', meta: 'WhatSave' });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '' });
   const [profileImage, setProfileImage] = useState('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png');

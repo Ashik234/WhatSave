@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
+import Logo from './Logo';
 
 export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews }) {
   const [searchActive, setSearchActive] = useState(false);
@@ -191,10 +192,10 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
       >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 p-5">
-            <div className="text-[80px] mb-5 text-gray-700 opacity-50">
-              <MessageCircle size={80} />
+            <div className="mb-5">
+              <Logo size={80} />
             </div>
-            <h1 className="text-gray-200 font-light mb-2.5">Obsidian</h1>
+            <h1 className="text-gray-200 font-light mb-2.5">WhatSave</h1>
             <p>Load a chat file to view history, stats, and more.<br />Secure. Fast. Mobile-Ready.</p>
           </div>
         ) : (

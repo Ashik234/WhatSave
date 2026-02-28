@@ -1,6 +1,6 @@
-# Obsidian - React Version
+# WhatSave - React Version
 
-This is the React version of Obsidian WhatsApp Chat Viewer, built with Tailwind CSS and Lucide React icons.
+This is the React version of WhatSave WhatsApp Chat Viewer, built with Tailwind CSS and Lucide React icons.
 
 ## Repository
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileUp, CheckCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Logo from './Logo';
 
 export default function UploadPanel({ onLoad, showToast }) {
   const [displayName, setDisplayName] = useState('');
@@ -59,9 +60,12 @@ export default function UploadPanel({ onLoad, showToast }) {
 
   return (
     <div className="h-full flex flex-col p-8 gap-5 overflow-y-auto">
-      <div className="text-center mb-2">
-        <h2 className="font-light text-3xl text-gray-200">Obsidian</h2>
-        <span className="text-xs text-primary uppercase tracking-[1.5px] font-semibold">WhatsApp Viewer</span>
+      <div className="text-center mb-2 flex flex-col items-center gap-3">
+        <Logo size={64} />
+        <div>
+          <h2 className="font-light text-3xl text-gray-200">WhatSave</h2>
+          <span className="text-xs text-primary uppercase tracking-[1.5px] font-semibold">WhatsApp Viewer</span>
+        </div>
       </div>
 
       <div>

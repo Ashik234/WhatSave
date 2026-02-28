@@ -20,9 +20,9 @@ export default function InfoDrawer({ open, onClose }) {
       </div>
       <div className="p-5 overflow-y-auto flex-1">
         <div className="mb-6">
-          <h4 className="text-primary text-sm mb-2.5 font-semibold uppercase tracking-wide">About Whatsapp Chat Viewer</h4>
+          <h4 className="text-primary text-sm mb-2.5 font-semibold uppercase tracking-wide">About WhatSave</h4>
           <p className="text-sm text-gray-400 leading-relaxed">
-            Whatsapp Chat Viewer is a privacy-first WhatsApp chat viewer. It transforms exported <code className="bg-bg-input px-1.5 py-0.5 rounded font-mono text-xs text-gray-200">.txt</code> and <code className="bg-bg-input px-1.5 py-0.5 rounded font-mono text-xs text-gray-200">.zip</code> files into a clean, searchable, and responsive interface with modern UI components and smooth animations.
+            WhatSave is a privacy-first WhatsApp chat viewer. It transforms exported <code className="bg-bg-input px-1.5 py-0.5 rounded font-mono text-xs text-gray-200">.txt</code> and <code className="bg-bg-input px-1.5 py-0.5 rounded font-mono text-xs text-gray-200">.zip</code> files into a clean, searchable, and responsive interface with modern UI components and smooth animations.
           </p>
         </div>
 
