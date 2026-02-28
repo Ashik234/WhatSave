@@ -4,6 +4,10 @@
 
 Obsidian is a privacy-first WhatsApp export viewer.
 It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly in your browser and renders a WhatsApp-like chat UI with search and analytics.
+## Live Demo
+
+🚀 [View Live Demo](https://whatsapp-chat-viewer-drab.vercel.app)
+
 
 ## Repository
 
