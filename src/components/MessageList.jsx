@@ -136,12 +136,14 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
       const isVCF = mediaFile.filename.toLowerCase().endsWith('.vcf') || mediaFile.filename.toLowerCase().endsWith('.vcard');
       const isDoc = /\.(doc|docx|xls|xlsx|ppt|pptx|txt|rtf|odt|ods|odp)$/i.test(mediaFile.filename);
       const isArchive = /\.(zip|rar|7z|tar|gz)$/i.test(mediaFile.filename);
+      const isTextFile = /\.(txt|csv|json|xml|log|md)$/i.test(mediaFile.filename);
+      const isPreviewable = isPDF || isTextFile;
       
       return (
         <div 
-          className={`mt-2 mb-1 p-3 bg-black/10 rounded-lg flex items-center gap-3 ${(isPDF && mediaFile.url) ? 'cursor-pointer hover:bg-black/20 transition-colors' : ''}`}
+          className={`mt-2 mb-1 p-3 bg-black/10 rounded-lg flex items-center gap-3 ${isPreviewable ? 'cursor-pointer hover:bg-black/20 transition-colors' : ''}`}
           onClick={() => {
-            if (isPDF && mediaFile.url) {
+            if (isPreviewable && mediaFile.url) {
               openMediaModal(mediaFile, 'pdf');
             } else if (mediaFile.url) {
               // Download file
@@ -160,8 +162,8 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
                 {(mediaFile.size / 1024).toFixed(1)} KB
               </div>
             )}
-            {isPDF && mediaFile.url && (
-              <div className="text-xs text-primary mt-1">Click to view</div>
+            {isPreviewable && mediaFile.url && (
+              <div className="text-xs text-primary mt-1">Click to preview</div>
             )}
             {isVCF && (
               <div className="text-xs text-gray-400 mt-1">Contact Card</div>
@@ -172,7 +174,7 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
             {isArchive && (
               <div className="text-xs text-gray-400 mt-1">Archive</div>
             )}
-            {mediaFile.url && !isPDF && (
+            {mediaFile.url && !isPreviewable && (
               <div className="text-xs text-primary mt-1">Click to download</div>
             )}
           </div>
