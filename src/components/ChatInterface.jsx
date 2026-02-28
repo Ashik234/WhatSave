@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
 import { ArrowUpIcon } from '@/components/ui/arrow-up';
+import { ArrowDownIcon } from '@/components/ui/arrow-down';
 import { Button } from '@/components/ui/button';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
@@ -12,6 +13,7 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   const [searchResults, setSearchResults] = useState([]);
   const [searchPointer, setSearchPointer] = useState(-1);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
   const viewportRef = useRef(null);
   const hasScrolledRef = useRef(false);
 
@@ -28,17 +30,24 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
     hasScrolledRef.current = false;
   }, [chatInfo]);
 
-  // Handle scroll to show/hide scroll-to-top button
+  // Handle scroll to show/hide scroll buttons
   const handleScroll = () => {
     if (viewportRef.current) {
-      const scrollTop = viewportRef.current.scrollTop;
+      const { scrollTop, scrollHeight, clientHeight } = viewportRef.current;
       setShowScrollTop(scrollTop > 500);
+      setShowScrollBottom(scrollTop < scrollHeight - clientHeight - 500);
     }
   };
 
   const scrollToTop = () => {
     if (viewportRef.current) {
       viewportRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const scrollToBottom = () => {
+    if (viewportRef.current) {
+      viewportRef.current.scrollTo({ top: viewportRef.current.scrollHeight, behavior: 'smooth' });
     }
   };
 
@@ -163,6 +172,18 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
             title="Scroll to top"
           >
             <ArrowUpIcon size={24} />
+          </Button>
+        )}
+
+        {/* Scroll to Bottom Button */}
+        {showScrollBottom && (
+          <Button
+            onClick={scrollToBottom}
+            size="icon"
+            className="fixed bottom-24 right-8 bg-primary hover:bg-primary/90 text-white p-3 rounded-full shadow-lg transition-all z-50 animate-fade-in"
+            title="Scroll to bottom"
+          >
+            <ArrowDownIcon size={24} />
           </Button>
         )}
       </div>
