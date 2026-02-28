@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, FileText } from 'lucide-react';
+import { Check, FileText, Bookmark, Music } from 'lucide-react';
 import { CopyIcon } from '@/components/ui/copy';
 import { Button } from '@/components/ui/button';
 import { formatMessageContent, getColor } from '../utils/helpers';
@@ -11,6 +11,10 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
   const highlightRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [hoveredMessageId, setHoveredMessageId] = useState(null);
+  const [bookmarkedMessages, setBookmarkedMessages] = useState(() => {
+    const saved = localStorage.getItem('bookmarkedMessages');
+    return saved ? JSON.parse(saved) : [];
+  });
   const [toast, setToast] = useState({ show: false, message: '' });
 
   useEffect(() => {
@@ -38,6 +42,18 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
     } catch (err) {
       setToast({ show: true, message: 'Failed to copy message' });
     }
+  };
+
+  const toggleBookmark = (messageId) => {
+    const newBookmarks = bookmarkedMessages.includes(messageId)
+      ? bookmarkedMessages.filter(id => id !== messageId)
+      : [...bookmarkedMessages, messageId];
+    
+    setBookmarkedMessages(newBookmarks);
+    localStorage.setItem('bookmarkedMessages', JSON.stringify(newBookmarks));
+    
+    const action = newBookmarks.includes(messageId) ? 'Bookmarked' : 'Bookmark removed';
+    setToast({ show: true, message: action });
   };
 
   const openMediaModal = (mediaFile, mediaType) => {
@@ -94,15 +110,45 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
       );
     }
 
+    if (mediaType === 'audio') {
+      return (
+        <div className="mt-2 mb-1 p-3 bg-black/10 rounded-lg">
+          <div className="flex items-center gap-3 mb-2">
+            <Music size={24} className="text-primary flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium truncate">{mediaFile.filename}</div>
+            </div>
+          </div>
+          <audio 
+            src={mediaFile.url}
+            controls
+            className="w-full"
+            style={{ height: '40px' }}
+          >
+            Your browser does not support the audio tag.
+          </audio>
+        </div>
+      );
+    }
+
     if (mediaType === 'file') {
       const isPDF = mediaFile.filename.toLowerCase().endsWith('.pdf');
+      const isVCF = mediaFile.filename.toLowerCase().endsWith('.vcf') || mediaFile.filename.toLowerCase().endsWith('.vcard');
+      const isDoc = /\.(doc|docx|xls|xlsx|ppt|pptx|txt|rtf|odt|ods|odp)$/i.test(mediaFile.filename);
+      const isArchive = /\.(zip|rar|7z|tar|gz)$/i.test(mediaFile.filename);
       
       return (
         <div 
-          className={`mt-2 mb-1 p-3 bg-black/10 rounded-lg flex items-center gap-3 ${isPDF ? 'cursor-pointer hover:bg-black/20 transition-colors' : ''}`}
+          className={`mt-2 mb-1 p-3 bg-black/10 rounded-lg flex items-center gap-3 ${(isPDF && mediaFile.url) ? 'cursor-pointer hover:bg-black/20 transition-colors' : ''}`}
           onClick={() => {
             if (isPDF && mediaFile.url) {
               openMediaModal(mediaFile, 'pdf');
+            } else if (mediaFile.url) {
+              // Download file
+              const a = document.createElement('a');
+              a.href = mediaFile.url;
+              a.download = mediaFile.filename;
+              a.click();
             }
           }}
         >
@@ -114,8 +160,20 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
                 {(mediaFile.size / 1024).toFixed(1)} KB
               </div>
             )}
-            {isPDF && (
+            {isPDF && mediaFile.url && (
               <div className="text-xs text-primary mt-1">Click to view</div>
+            )}
+            {isVCF && (
+              <div className="text-xs text-gray-400 mt-1">Contact Card</div>
+            )}
+            {isDoc && (
+              <div className="text-xs text-gray-400 mt-1">Document</div>
+            )}
+            {isArchive && (
+              <div className="text-xs text-gray-400 mt-1">Archive</div>
+            )}
+            {mediaFile.url && !isPDF && (
+              <div className="text-xs text-primary mt-1">Click to download</div>
             )}
           </div>
         </div>
@@ -145,6 +203,7 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
           const isFirst = item.sender !== lastSender;
           const isHighlighted = item.id === highlightId;
           const content = formatMessageContent(item.content, searchQuery, isHighlighted);
+          const isBookmarked = bookmarkedMessages.includes(item.id);
           
           // Calculate message number (excluding date separators)
           const messageNumber = messages.slice(0, index).filter(m => m.type === 'msg').length + 1;
@@ -158,28 +217,41 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
               ref={isHighlighted ? highlightRef : null}
               className={`flex flex-col max-w-[65%] md:max-w-[min(65%,690px)] mb-0.5 relative group ${
                 item.isMe ? 'self-end items-end' : 'self-start items-start'
-              } ${isFirst ? 'mt-1.5' : ''}`}
+              } ${isFirst ? 'mt-1.5' : ''} ${isBookmarked ? 'bookmarked' : ''}`}
               onMouseEnter={() => setHoveredMessageId(item.id)}
               onMouseLeave={() => setHoveredMessageId(null)}
             >
-              {/* Copy button */}
-              {hoveredMessageId === item.id && item.content && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => copyMessage(item)}
-                  className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg transition-all z-10 opacity-0 group-hover:opacity-100 h-7 w-7`}
-                  title="Copy message"
-                >
-                  <CopyIcon size={14} />
-                </Button>
+              {/* Action buttons */}
+              {hoveredMessageId === item.id && (
+                <div className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} flex gap-1 z-10 opacity-0 group-hover:opacity-100 transition-all`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => toggleBookmark(item.id)}
+                    className={`bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg h-7 w-7 ${isBookmarked ? 'text-yellow-400' : ''}`}
+                    title={isBookmarked ? "Remove bookmark" : "Bookmark message"}
+                  >
+                    <Bookmark size={14} fill={isBookmarked ? "currentColor" : "none"} />
+                  </Button>
+                  {item.content && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyMessage(item)}
+                      className="bg-gray-700 hover:bg-gray-600 text-gray-200 p-1.5 rounded-full shadow-lg h-7 w-7"
+                      title="Copy message"
+                    >
+                      <CopyIcon size={14} />
+                    </Button>
+                  )}
+                </div>
               )}
               
               <div className={`rounded-lg relative text-sm leading-[19px] text-gray-200 shadow-sm min-w-[80px] break-words border-0 w-fit max-w-full block py-1.5 px-2 ${
                 item.isMe 
                   ? 'bg-msg-out rounded-tr-none' 
                   : 'bg-msg-in rounded-tl-none'
-              }`}>
+              } ${isBookmarked ? 'ring-2 ring-yellow-400/50' : ''}`}>
                 {!item.isMe && isFirst && (
                   <div className="flex items-center gap-2 mb-0.5">
                     <div 

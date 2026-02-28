@@ -27,7 +27,22 @@ export async function parseChat(file, myName, onProgress) {
 
     // Extract all media files
     onProgress?.(40, 'Extracting media files...');
-    const mediaExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.mp4', '.mov', '.avi', '.webp', '.pdf', '.doc', '.docx'];
+    const mediaExtensions = [
+      // Images
+      '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tiff', '.tif', '.heic', '.heif',
+      // Videos
+      '.mp4', '.mov', '.avi', '.mkv', '.webm', '.m4v', '.3gp',
+      // Documents
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf', '.odt', '.ods', '.odp',
+      // Archives
+      '.zip', '.rar', '.7z', '.tar', '.gz',
+      // Audio
+      '.mp3', '.m4a', '.wav', '.aac', '.ogg', '.opus', '.flac',
+      // Contacts & Calendar
+      '.vcf', '.vcard', '.ics',
+      // Other
+      '.csv', '.json', '.xml'
+    ];
     
     const mediaFilesList = Object.keys(contents.files).filter(filename => {
       const file = contents.files[filename];
@@ -51,8 +66,8 @@ export async function parseChat(file, myName, onProgress) {
         // Get just the filename without path
         const basename = filename.split('/').pop();
         
-        // For images
-        if (['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
+        // For images (including iPhone formats)
+        if (['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tiff', '.tif', '.heic', '.heif'].includes(ext)) {
           const blob = await file.async('blob');
           mediaFiles[basename] = {
             url: URL.createObjectURL(blob),
@@ -60,15 +75,24 @@ export async function parseChat(file, myName, onProgress) {
             filename: basename
           };
         } 
-        // For videos
-        else if (['.mp4', '.mov', '.avi'].includes(ext)) {
+        // For videos (including iPhone formats)
+        else if (['.mp4', '.mov', '.avi', '.mkv', '.webm', '.m4v', '.3gp'].includes(ext)) {
           const blob = await file.async('blob');
           mediaFiles[basename] = {
             url: URL.createObjectURL(blob),
             type: 'video',
             filename: basename
           };
-        } 
+        }
+        // For audio files
+        else if (['.mp3', '.m4a', '.wav', '.aac', '.ogg', '.opus', '.flac'].includes(ext)) {
+          const blob = await file.async('blob');
+          mediaFiles[basename] = {
+            url: URL.createObjectURL(blob),
+            type: 'audio',
+            filename: basename
+          };
+        }
         // For PDFs
         else if (ext === '.pdf') {
           const blob = await file.async('blob');
@@ -79,9 +103,11 @@ export async function parseChat(file, myName, onProgress) {
             size: file._data?.uncompressedSize || 0
           };
         }
-        // For other files
+        // For other files (docs, vcf, etc.)
         else {
+          const blob = await file.async('blob');
           mediaFiles[basename] = {
+            url: URL.createObjectURL(blob),
             type: 'file',
             filename: basename,
             size: file._data?.uncompressedSize || 0
@@ -157,7 +183,7 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
         attachedFilename = fileAttachmentMatch[1].trim();
       } else {
         // Check if the entire content is just a filename with media extension
-        const mediaExtensions = /\.(jpg|jpeg|png|gif|webp|mp4|mov|avi|pdf|doc|docx|zip|rar)$/i;
+        const mediaExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|tiff|tif|heic|heif|mp4|mov|avi|mkv|webm|m4v|3gp|mp3|m4a|wav|aac|ogg|opus|flac|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|odt|ods|odp|zip|rar|7z|tar|gz|vcf|vcard|ics|csv|json|xml)$/i;
         if (mediaExtensions.test(content.trim()) && !content.includes(' ')) {
           attachedFilename = content.trim();
         }
@@ -185,7 +211,7 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
       // Check if message has media
       const hasMedia = /\[Media omitted\]/i.test(content) || 
                        attachedFilename !== null ||
-                       /\.(jpg|jpeg|png|gif|mp4|pdf|doc|docx|zip|rar)$/i.test(content);
+                       /\.(jpg|jpeg|png|gif|webp|bmp|tiff|tif|heic|heif|mp4|mov|avi|mkv|webm|m4v|3gp|mp3|m4a|wav|aac|ogg|opus|flac|pdf|doc|docx|xls|xlsx|ppt|pptx|vcf|vcard|ics|zip|rar|7z|tar|gz)$/i.test(content);
 
       // Extract links from content
       const urlRegex = /(https?:\/\/[^\s<]+)/g;
