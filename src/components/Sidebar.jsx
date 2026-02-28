@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, Filter, Link2 } from 'lucide-react';
+import { ChartPie, Info, Moon, Filter, Link2, Bookmark } from 'lucide-react';
 import { SettingsIcon } from '@/components/ui/settings';
 import { Button } from '@/components/ui/button';
 import UploadPanel from './UploadPanel';
@@ -10,8 +10,9 @@ import InfoDrawer from './InfoDrawer';
 import SettingsDrawer from './SettingsDrawer';
 import FilterDrawer from './FilterDrawer';
 import LinksDrawer from './LinksDrawer';
+import BookmarksDrawer from './BookmarksDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange, bookmarkedMessages, onRemoveBookmark, onJumpToMessage }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -35,6 +36,17 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
           <img src={profileImage} alt="Me" className="w-10 h-10 rounded-full object-cover" />
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setActiveDrawer('bookmarks')} 
+            title="Bookmarked Messages"
+            className={`hover:bg-white/5 ${
+              bookmarkedMessages.length > 0 ? 'text-yellow-400' : 'text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            <Bookmark size={24} fill={bookmarkedMessages.length > 0 ? "currentColor" : "none"} />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -112,6 +124,14 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         profileImage={profileImage}
         onImageChange={onProfileImageChange}
         showToast={showToast}
+      />
+      <BookmarksDrawer 
+        open={activeDrawer === 'bookmarks'} 
+        onClose={() => setActiveDrawer(null)}
+        messages={messages}
+        bookmarkedIds={bookmarkedMessages}
+        onRemoveBookmark={onRemoveBookmark}
+        onJumpToMessage={onJumpToMessage}
       />
       <LinksDrawer 
         open={activeDrawer === 'links'} 

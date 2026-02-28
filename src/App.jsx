@@ -21,6 +21,10 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '' });
   const [profileImage, setProfileImage] = useState('https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png');
+  const [bookmarkedMessages, setBookmarkedMessages] = useState(() => {
+    const saved = localStorage.getItem('bookmarkedMessages');
+    return saved ? JSON.parse(saved) : [];
+  });
 
   useEffect(() => {
     setTimeout(() => setLoading(false), 800);
@@ -143,6 +147,26 @@ function App() {
     showToast('Filters cleared');
   };
 
+  const handleRemoveBookmark = (messageId) => {
+    const newBookmarks = bookmarkedMessages.filter(id => id !== messageId);
+    setBookmarkedMessages(newBookmarks);
+    localStorage.setItem('bookmarkedMessages', JSON.stringify(newBookmarks));
+    showToast('Bookmark removed');
+  };
+
+  const handleJumpToMessage = (messageId) => {
+    const element = document.getElementById(`msg-${messageId}`);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Briefly highlight the message
+      element.style.transition = 'background-color 0.3s';
+      element.style.backgroundColor = 'rgba(0, 150, 255, 0.2)';
+      setTimeout(() => {
+        element.style.backgroundColor = '';
+      }, 1500);
+    }
+  };
+
   return (
     <div className={`${theme === 'light' ? 'light-theme' : ''}`} style={{ fontSize: `${fontSize}px` }}>
       <div className="flex h-screen w-screen overflow-hidden bg-bg-main max-w-[1600px] mx-auto relative shadow-2xl">
@@ -172,6 +196,9 @@ function App() {
           showToast={showToast}
           showLinkPreviews={showLinkPreviews}
           onLinkPreviewsChange={setShowLinkPreviews}
+          bookmarkedMessages={bookmarkedMessages}
+          onRemoveBookmark={handleRemoveBookmark}
+          onJumpToMessage={handleJumpToMessage}
         />
         {sidebarOpen && (
           <div 
