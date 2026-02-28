@@ -128,7 +128,7 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
   return (
     <>
       <div className="flex flex-col w-full">
-        {messages.map((item) => {
+        {messages.map((item, index) => {
           if (item.type === 'date') {
             lastSender = null;
             return (
@@ -145,6 +145,9 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
           const isFirst = item.sender !== lastSender;
           const isHighlighted = item.id === highlightId;
           const content = formatMessageContent(item.content, searchQuery, isHighlighted);
+          
+          // Calculate message number (excluding date separators)
+          const messageNumber = messages.slice(0, index).filter(m => m.type === 'msg').length + 1;
           
           lastSender = item.sender;
 
@@ -178,11 +181,22 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
                   : 'bg-msg-in rounded-tl-none'
               }`}>
                 {!item.isMe && isFirst && (
-                  <div 
-                    className="text-[12.8px] font-semibold mb-0.5 leading-tight cursor-pointer"
-                    style={{ color: getColor(item.sender) }}
-                  >
-                    {item.sender}
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <div 
+                      className="text-[12.8px] font-semibold leading-tight cursor-pointer"
+                      style={{ color: getColor(item.sender) }}
+                    >
+                      {item.sender}
+                    </div>
+                    <span className="text-[10px] text-gray-500 font-normal">
+                      #{messageNumber}
+                    </span>
+                  </div>
+                )}
+                
+                {item.isMe && (
+                  <div className="text-[10px] text-gray-500 mb-0.5 text-right">
+                    #{messageNumber}
                   </div>
                 )}
                 
