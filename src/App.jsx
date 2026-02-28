@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Loader from './components/Loader';
+import LoadingProgress from './components/LoadingProgress';
 import Sidebar from './components/Sidebar';
 import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
@@ -7,6 +8,7 @@ import { parseChat } from './utils/parser';
 
 function App() {
   const [loading, setLoading] = useState(true);
+  const [loadingProgress, setLoadingProgress] = useState({ show: false, progress: 0, stage: '' });
   const [theme, setTheme] = useState('dark');
   const [fontSize, setFontSize] = useState(14);
   const [showLinkPreviews, setShowLinkPreviews] = useState(true);
@@ -91,7 +93,12 @@ function App() {
 
   const handleFileLoad = async (file, displayName) => {
     try {
-      const result = await parseChat(file, displayName);
+      setLoadingProgress({ show: true, progress: 0, stage: 'Starting...' });
+      
+      const result = await parseChat(file, displayName, (progress, stage) => {
+        setLoadingProgress({ show: true, progress, stage });
+      });
+      
       setMessages(result.messages);
       setFilteredMessages(result.messages);
       setStats(result.stats);
@@ -102,7 +109,13 @@ function App() {
       setDateRange({ start: null, end: null });
       setMediaOnly(false);
       if (window.innerWidth <= 800) setSidebarOpen(false);
+      
+      // Hide progress after a short delay
+      setTimeout(() => {
+        setLoadingProgress({ show: false, progress: 0, stage: '' });
+      }, 500);
     } catch (error) {
+      setLoadingProgress({ show: false, progress: 0, stage: '' });
       showToast(`Error: ${error.message}`);
     }
   };
@@ -134,6 +147,12 @@ function App() {
     <div className={`${theme === 'light' ? 'light-theme' : ''}`} style={{ fontSize: `${fontSize}px` }}>
       <div className="flex h-screen w-screen overflow-hidden bg-bg-main max-w-[1600px] mx-auto relative shadow-2xl">
         {loading && <Loader />}
+        {loadingProgress.show && (
+          <LoadingProgress 
+            progress={loadingProgress.progress} 
+            stage={loadingProgress.stage} 
+          />
+        )}
         <Sidebar
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}

@@ -3,14 +3,16 @@ import JSZip from 'jszip';
 const COLORS = ['#e542a3', '#1f7aec', '#d44638', '#2ecc71', '#f39c12', '#9b59b6', '#3498db', '#1abc9c'];
 const colorMap = {};
 
-export async function parseChat(file, myName) {
+export async function parseChat(file, myName, onProgress) {
   let rawText = '';
   let mediaFiles = {};
 
   if (file.name.toLowerCase().endsWith('.zip')) {
+    onProgress?.(10, 'Loading ZIP file...');
     const zip = new JSZip();
     const contents = await zip.loadAsync(file);
     
+    onProgress?.(20, 'Finding chat file...');
     // Find the chat text file
     const chatFile = Object.keys(contents.files).find(
       (n) => n.toLowerCase().endsWith('.txt') && !n.startsWith('__MACOSX')
@@ -20,69 +22,85 @@ export async function parseChat(file, myName) {
       throw new Error('No .txt file found in ZIP');
     }
 
+    onProgress?.(30, 'Reading chat messages...');
     rawText = await contents.files[chatFile].async('string');
 
     // Extract all media files
+    onProgress?.(40, 'Extracting media files...');
     const mediaExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.mp4', '.mov', '.avi', '.webp', '.pdf', '.doc', '.docx'];
     
-    for (const filename of Object.keys(contents.files)) {
+    const mediaFilesList = Object.keys(contents.files).filter(filename => {
       const file = contents.files[filename];
-      
-      // Skip directories and system files
-      if (file.dir || filename.startsWith('__MACOSX') || filename.startsWith('.')) continue;
-      
+      if (file.dir || filename.startsWith('__MACOSX') || filename.startsWith('.')) return false;
       const ext = filename.toLowerCase().substring(filename.lastIndexOf('.'));
-      if (mediaExtensions.includes(ext)) {
-        try {
-          // Get just the filename without path
-          const basename = filename.split('/').pop();
-          
-          // For images
-          if (['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
-            const blob = await file.async('blob');
-            mediaFiles[basename] = {
-              url: URL.createObjectURL(blob),
-              type: 'image',
-              filename: basename
-            };
-          } 
-          // For videos
-          else if (['.mp4', '.mov', '.avi'].includes(ext)) {
-            const blob = await file.async('blob');
-            mediaFiles[basename] = {
-              url: URL.createObjectURL(blob),
-              type: 'video',
-              filename: basename
-            };
-          } 
-          // For PDFs
-          else if (ext === '.pdf') {
-            const blob = await file.async('blob');
-            mediaFiles[basename] = {
-              url: URL.createObjectURL(blob),
-              type: 'file',
-              filename: basename,
-              size: file._data?.uncompressedSize || 0
-            };
-          }
-          // For other files
-          else {
-            mediaFiles[basename] = {
-              type: 'file',
-              filename: basename,
-              size: file._data?.uncompressedSize || 0
-            };
-          }
-        } catch (error) {
-          console.warn(`Failed to load media file: ${filename}`, error);
+      return mediaExtensions.includes(ext);
+    });
+
+    const totalMedia = mediaFilesList.length;
+    
+    for (let i = 0; i < mediaFilesList.length; i++) {
+      const filename = mediaFilesList[i];
+      const file = contents.files[filename];
+      const ext = filename.toLowerCase().substring(filename.lastIndexOf('.'));
+      
+      // Update progress for media extraction (40% to 70%)
+      const mediaProgress = 40 + Math.floor((i / totalMedia) * 30);
+      onProgress?.(mediaProgress, `Extracting media (${i + 1}/${totalMedia})...`);
+      
+      try {
+        // Get just the filename without path
+        const basename = filename.split('/').pop();
+        
+        // For images
+        if (['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
+          const blob = await file.async('blob');
+          mediaFiles[basename] = {
+            url: URL.createObjectURL(blob),
+            type: 'image',
+            filename: basename
+          };
+        } 
+        // For videos
+        else if (['.mp4', '.mov', '.avi'].includes(ext)) {
+          const blob = await file.async('blob');
+          mediaFiles[basename] = {
+            url: URL.createObjectURL(blob),
+            type: 'video',
+            filename: basename
+          };
+        } 
+        // For PDFs
+        else if (ext === '.pdf') {
+          const blob = await file.async('blob');
+          mediaFiles[basename] = {
+            url: URL.createObjectURL(blob),
+            type: 'file',
+            filename: basename,
+            size: file._data?.uncompressedSize || 0
+          };
         }
+        // For other files
+        else {
+          mediaFiles[basename] = {
+            type: 'file',
+            filename: basename,
+            size: file._data?.uncompressedSize || 0
+          };
+        }
+      } catch (error) {
+        console.warn(`Failed to load media file: ${filename}`, error);
       }
     }
   } else {
+    onProgress?.(20, 'Reading text file...');
     rawText = await readFile(file);
   }
 
-  return parseChatData(rawText, myName, file.name, mediaFiles);
+  onProgress?.(70, 'Parsing messages...');
+  const result = parseChatData(rawText, myName, file.name, mediaFiles);
+  
+  onProgress?.(100, 'Complete!');
+  return result;
 }
 
 function readFile(file) {
