@@ -51,7 +51,7 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
     }
   };
 
-  const handleSearch = (query) => {
+  const handleSearch = (query, filters = null) => {
     setSearchQuery(query);
     const normalized = query.trim().toLowerCase();
     
@@ -61,9 +61,50 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
       return;
     }
 
-    const results = messages
-      .filter(m => m.type === 'msg' && m.content.toLowerCase().includes(normalized))
-      .map(m => m.id);
+    let results = messages.filter(m => {
+      if (m.type !== 'msg') return false;
+      
+      // Text search
+      const matchesText = m.content.toLowerCase().includes(normalized);
+      if (!matchesText) return false;
+
+      // Apply advanced filters if provided
+      if (filters) {
+        // Sender filter
+        if (filters.sender && m.sender !== filters.sender) {
+          return false;
+        }
+
+        // Date range filter
+        if (filters.dateFrom || filters.dateTo) {
+          if (!m.timestamp) return false;
+          const msgDate = new Date(m.timestamp);
+          
+          if (filters.dateFrom) {
+            const fromDate = new Date(filters.dateFrom);
+            if (msgDate < fromDate) return false;
+          }
+          
+          if (filters.dateTo) {
+            const toDate = new Date(filters.dateTo);
+            toDate.setHours(23, 59, 59, 999); // End of day
+            if (msgDate > toDate) return false;
+          }
+        }
+
+        // Media filter
+        if (filters.mediaOnly && !m.hasMedia) {
+          return false;
+        }
+
+        // Links filter
+        if (filters.hasLinks && (!m.links || m.links.length === 0)) {
+          return false;
+        }
+      }
+
+      return true;
+    }).map(m => m.id);
     
     setSearchResults(results);
     setSearchPointer(results.length > 0 ? 0 : -1);
@@ -114,11 +155,13 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
       {searchActive && (
         <SearchToolbar
           query={searchQuery}
-          onQueryChange={handleSearch}
+          onQueryChange={(q) => handleSearch(q)}
           onClose={toggleSearch}
           onNav={navSearch}
           resultCount={searchResults.length}
           currentIndex={searchPointer}
+          messages={messages}
+          onAdvancedSearch={handleSearch}
         />
       )}
 

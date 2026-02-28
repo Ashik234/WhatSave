@@ -43,42 +43,46 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
           </div>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onSearchToggle}
-            className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
-          >
-            <SearchIcon size={20} />
-          </Button>
-          <div className="relative inline-block">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
-            >
-              <MoreVertical size={20} />
-            </Button>
-            {menuOpen && (
-              <div className="absolute top-full right-0 w-[200px] bg-bg-sidebar shadow-2xl rounded-md py-2 z-[100] border border-gray-700 animate-[scaleIn_0.1s_ease-out]">
-                <Button 
-                  variant="ghost"
-                  className="w-full justify-start py-2.5 px-5 text-gray-200 text-sm flex items-center gap-3 hover:bg-bg-input"
-                  onClick={handleDateJump}
-                >
-                  <Calendar size={18} /> Go to Date
-                </Button>
+          {messages.length > 0 && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onSearchToggle}
+                className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
+              >
+                <SearchIcon size={20} />
+              </Button>
+              <div className="relative inline-block">
                 <Button
                   variant="ghost"
-                  className="w-full justify-start py-2.5 px-5 text-gray-200 text-sm flex items-center gap-3 hover:bg-bg-input"
-                  onClick={jumpToBottom}
+                  size="icon"
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
                 >
-                  <ArrowDown size={18} /> Jump to Bottom
+                  <MoreVertical size={20} />
                 </Button>
+                {menuOpen && (
+                  <div className="absolute top-full right-0 w-[200px] bg-bg-sidebar shadow-2xl rounded-md py-2 z-[100] border border-gray-700 animate-[scaleIn_0.1s_ease-out]">
+                    <Button 
+                      variant="ghost"
+                      className="w-full justify-start py-2.5 px-5 text-gray-200 text-sm flex items-center gap-3 hover:bg-bg-input"
+                      onClick={handleDateJump}
+                    >
+                      <Calendar size={18} /> Go to Date
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start py-2.5 px-5 text-gray-200 text-sm flex items-center gap-3 hover:bg-bg-input"
+                      onClick={jumpToBottom}
+                    >
+                      <ArrowDown size={18} /> Jump to Bottom
+                    </Button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </header>
 
