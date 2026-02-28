@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, MoreVertical, Calendar, ArrowDown } from 'lucide-react';
+import { MoreVertical, Calendar, ArrowDown } from 'lucide-react';
 import { MenuIcon } from '@/components/ui/menu';
 import { SearchIcon } from '@/components/ui/search';
 import { Button } from '@/components/ui/button';
@@ -9,9 +9,12 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
   const [menuOpen, setMenuOpen] = useState(false);
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
 
+  // Check if chat is loaded
+  const hasChatLoaded = messages && messages.length > 0;
+
   const handleDateJump = () => {
     setMenuOpen(false);
-    if (messages.length === 0) {
+    if (!hasChatLoaded) {
       showToast('Load a chat first');
       return;
     }
@@ -26,7 +29,7 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
 
   return (
     <>
-      <header className="z-0 h-[60px] bg-bg-header backdrop-blur-md px-4 flex items-center justify-between border-b border-gray-700">
+      <header className="z-20 h-[60px] bg-bg-header backdrop-blur-md px-4 flex items-center justify-between border-b border-gray-700 relative">
         <Button 
           variant="ghost"
           size="icon"
@@ -42,23 +45,25 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
             <p className="text-xs text-gray-400 mt-0.5">{chatInfo.meta}</p>
           </div>
         </div>
-        <div className="flex gap-2">
-          {messages.length > 0 && (
+        <div className="flex gap-2 items-center">
+          {hasChatLoaded && (
             <>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={onSearchToggle}
-                className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
+                className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2 flex-shrink-0"
+                title="Search"
               >
                 <SearchIcon size={20} />
               </Button>
-              <div className="relative inline-block">
+              <div className="relative inline-block flex-shrink-0">
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setMenuOpen(!menuOpen)}
                   className="bg-transparent border-none text-gray-400 hover:text-gray-200 hover:bg-white/5 p-2"
+                  title="More options"
                 >
                   <MoreVertical size={20} />
                 </Button>
