@@ -1,6 +1,12 @@
 import { useState } from 'react';
-import { ChartPie, Info, Moon, Filter, Link2, Bookmark, Image } from 'lucide-react';
 import { SettingsIcon } from '@/components/ui/settings';
+import { ChartPieIcon } from '@/components/ui/chart-pie';
+import { InfoIcon } from '@/components/ui/info';
+import { MoonIcon } from '@/components/ui/moon';
+import { FilterIcon } from '@/components/ui/filter';
+import { Link2Icon } from '@/components/ui/link2';
+import { BookmarkIcon } from '@/components/ui/bookmark';
+import { ImageIcon } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import UploadPanel from './UploadPanel';
 import ChatList from './ChatList';
@@ -44,7 +50,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             title="Media Gallery"
             className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <Image size={24} />
+            <ImageIcon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -55,7 +61,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
               bookmarkedMessages.length > 0 ? 'text-yellow-400' : 'text-gray-400 hover:text-gray-200'
             }`}
           >
-            <Bookmark size={24} fill={bookmarkedMessages.length > 0 ? "currentColor" : "none"} />
+            <BookmarkIcon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -64,7 +70,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             title="Shared Links"
             className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <Link2 size={24} />
+            <Link2Icon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -75,7 +81,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
               hasActiveFilter ? 'text-primary' : 'text-gray-400 hover:text-gray-200'
             }`}
           >
-            <Filter size={24} />
+            <FilterIcon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -84,7 +90,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             title="Analytics"
             className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <ChartPie size={24} />
+            <ChartPieIcon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -102,7 +108,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             title="App Info"
             className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <Info size={24} />
+            <InfoIcon size={24} />
           </Button>
           <Button
             variant="ghost"
@@ -111,7 +117,7 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
             title="Toggle Theme"
             className="text-gray-400 hover:text-gray-200 hover:bg-white/5"
           >
-            <Moon size={24} />
+            <MoonIcon size={24} />
           </Button>
         </div>
       </header>
