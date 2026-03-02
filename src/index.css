@@ -4,6 +4,20 @@
 
 @layer base {
   :root {
+    /* Theme colors - dynamically updated by useTheme hook */
+    --color-bg-main: #0b141a;
+    --color-bg-sidebar: #111b21;
+    --color-bg-header: rgba(32, 44, 51, 0.95);
+    --color-bg-input: #2a3942;
+    --color-msg-in: #202c33;
+    --color-msg-out: #005c4b;
+    --color-system-msg: #182229;
+    --color-text-primary: #e9edef;
+    --color-text-secondary: #8696a0;
+    --color-border: #222d34;
+    --color-primary: #00a884;
+
+    /* Shadcn UI variables (kept for compatibility) */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
     --card: 222.2 84% 4.9%;
@@ -26,13 +40,22 @@
     --radius: 0.5rem;
   }
 
+  /* Smooth theme transitions - added after mount to prevent FOUC */
+  .theme-transition * {
+    transition: background-color 200ms ease-in-out,
+                color 200ms ease-in-out,
+                border-color 200ms ease-in-out;
+  }
+
   * {
     @apply m-0 p-0 box-border;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply h-screen w-screen overflow-hidden font-sans text-sm leading-relaxed bg-[#0b141a] text-gray-200;
+    @apply h-screen w-screen overflow-hidden font-sans text-sm leading-relaxed;
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
   }
 
   ::-webkit-scrollbar {
@@ -54,11 +77,14 @@
 
 @layer components {
   .btn-primary {
-    @apply w-full py-3.5 bg-[#00a884] text-white font-semibold rounded-3xl cursor-pointer text-[15px] shadow-lg transition-transform active:scale-[0.98] border-none;
+    @apply w-full py-3.5 text-white font-semibold rounded-3xl cursor-pointer text-[15px] shadow-lg transition-transform active:scale-[0.98] border-none;
+    background-color: var(--color-primary);
   }
 
   .btn-secondary {
-    @apply bg-transparent border border-gray-700 text-gray-200 px-5 py-2 rounded-full mt-4 cursor-pointer font-medium hover:bg-white/5;
+    @apply bg-transparent px-5 py-2 rounded-full mt-4 cursor-pointer font-medium hover:bg-white/5;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
   }
 
   /* Custom Range Slider */
@@ -73,7 +99,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #00a884;
+    background: var(--color-primary);
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 168, 132, 0.4);
     transition: all 0.2s;
@@ -88,7 +114,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #00a884;
+    background: var(--color-primary);
     cursor: pointer;
     border: none;
     box-shadow: 0 2px 8px rgba(0, 168, 132, 0.4);
@@ -101,95 +127,57 @@
   }
 
   .slider::-webkit-slider-runnable-track {
-    background: linear-gradient(to right, #00a884 0%, #00a884 var(--value), #2a3942 var(--value), #2a3942 100%);
+    background: linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) var(--value), var(--color-bg-input) var(--value), var(--color-bg-input) 100%);
     border-radius: 4px;
   }
 
-  /* Dark theme colors */
+  /* Theme-aware utility classes using CSS variables */
   .bg-bg-main {
-    background-color: #0b141a;
+    background-color: var(--color-bg-main);
   }
 
   .bg-bg-sidebar {
-    background-color: #111b21;
+    background-color: var(--color-bg-sidebar);
   }
 
   .bg-bg-header {
-    background-color: rgba(32, 44, 51, 0.95);
+    background-color: var(--color-bg-header);
   }
 
   .bg-bg-input {
-    background-color: #2a3942;
+    background-color: var(--color-bg-input);
   }
 
   .bg-msg-in {
-    background-color: #202c33;
+    background-color: var(--color-msg-in);
   }
 
   .bg-msg-out {
-    background-color: #005c4b;
+    background-color: var(--color-msg-out);
   }
 
   .bg-system-msg {
-    background-color: #182229;
+    background-color: var(--color-system-msg);
   }
 
   .bg-primary {
-    background-color: #00a884;
+    background-color: var(--color-primary);
   }
 
   .text-primary {
-    color: #00a884;
+    color: var(--color-primary);
+  }
+
+  .text-text-primary {
+    color: var(--color-text-primary);
+  }
+
+  .text-text-secondary {
+    color: var(--color-text-secondary);
   }
 
   .border-gray-700 {
-    border-color: #222d34;
-  }
-
-  /* Light theme overrides */
-  .light-theme .bg-bg-main {
-    background-color: #dfd7cf;
-  }
-
-  .light-theme .bg-bg-sidebar {
-    background-color: #ffffff;
-  }
-
-  .light-theme .bg-bg-header {
-    background-color: rgba(240, 242, 245, 0.95);
-  }
-
-  .light-theme .bg-bg-input {
-    background-color: #ffffff;
-  }
-
-  .light-theme .bg-msg-in {
-    background-color: #ffffff;
-  }
-
-  .light-theme .bg-msg-out {
-    background-color: #d9fdd3;
-  }
-
-  .light-theme .bg-system-msg {
-    background-color: #fff;
-  }
-
-  .light-theme .text-gray-200 {
-    color: #111b21;
-  }
-
-  .light-theme .text-gray-400 {
-    color: #54656f;
-  }
-
-  .light-theme .border-gray-700 {
-    border-color: #e9edef;
-  }
-
-  .light-theme body {
-    background-color: #dfd7cf;
-    color: #111b21;
+    border-color: var(--color-border);
   }
 }
 
@@ -211,49 +199,4 @@
     transform: scale(1);
     opacity: 1;
   }
-}
-
-/* Light theme overrides */
-.light-theme {
-  --tw-bg-opacity: 1;
-}
-
-.light-theme .bg-bg-main {
-  background-color: #dfd7cf;
-}
-
-.light-theme .bg-bg-sidebar {
-  background-color: #ffffff;
-}
-
-.light-theme .bg-bg-header {
-  background-color: rgba(240, 242, 245, 0.95);
-}
-
-.light-theme .bg-bg-input {
-  background-color: #ffffff;
-}
-
-.light-theme .bg-msg-in {
-  background-color: #ffffff;
-}
-
-.light-theme .bg-msg-out {
-  background-color: #d9fdd3;
-}
-
-.light-theme .bg-system-msg {
-  background-color: #fff;
-}
-
-.light-theme .text-gray-200 {
-  color: #111b21;
-}
-
-.light-theme .text-gray-400 {
-  color: #54656f;
-}
-
-.light-theme .border-gray-700 {
-  border-color: #e9edef;
 }

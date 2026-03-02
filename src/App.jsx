@@ -5,11 +5,12 @@ import Sidebar from './components/Sidebar';
 import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
 import { parseChat } from './utils/parser';
+import { useTheme } from './hooks/useTheme';
 
 function App() {
   const [loading, setLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState({ show: false, progress: 0, stage: '' });
-  const [theme, setTheme] = useState('dark');
+  const { scheme, mode, setScheme, toggleMode, availableSchemes } = useTheme();
   const [fontSize, setFontSize] = useState(14);
   const [showLinkPreviews, setShowLinkPreviews] = useState(true);
   const [messages, setMessages] = useState([]);
@@ -125,7 +126,7 @@ function App() {
   };
 
   const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    toggleMode();
   };
 
   const handleFontSizeChange = (newSize) => {
@@ -168,7 +169,7 @@ function App() {
   };
 
   return (
-    <div className={`${theme === 'light' ? 'light-theme' : ''}`} style={{ fontSize: `${fontSize}px` }}>
+    <div style={{ fontSize: `${fontSize}px` }}>
       <div className="flex h-screen w-screen overflow-hidden bg-bg-main max-w-[1600px] mx-auto relative shadow-2xl">
         {loading && <Loader />}
         {loadingProgress.show && (
@@ -199,6 +200,9 @@ function App() {
           bookmarkedMessages={bookmarkedMessages}
           onRemoveBookmark={handleRemoveBookmark}
           onJumpToMessage={handleJumpToMessage}
+          scheme={scheme}
+          onSchemeChange={setScheme}
+          availableSchemes={availableSchemes}
         />
         {sidebarOpen && (
           <div 

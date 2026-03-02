@@ -1,6 +1,7 @@
-import { ArrowLeft, Type, Link } from 'lucide-react';
+import { ArrowLeft, Type, Link, Palette } from 'lucide-react';
+import ThemeSelector from './ThemeSelector';
 
-export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange }) {
+export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes }) {
   const fontSizes = [
     { label: 'Small', value: 12 },
     { label: 'Medium', value: 14 },
@@ -20,6 +21,23 @@ export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChan
         <h3>Settings</h3>
       </div>
       <div className="p-5 overflow-y-auto flex-1">
+        {/* Color Scheme Section */}
+        <div className="mb-6 pb-6 border-b border-gray-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Palette size={20} className="text-primary" />
+            <h4 className="text-primary text-sm font-semibold uppercase tracking-wide">Color Scheme</h4>
+          </div>
+          
+          <div className="mb-3">
+            <div className="text-gray-400 text-sm mb-4">Choose your preferred theme</div>
+            <ThemeSelector
+              currentScheme={currentScheme}
+              onSchemeChange={onSchemeChange}
+              availableSchemes={availableSchemes}
+            />
+          </div>
+        </div>
+
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">
             <Type size={20} className="text-primary" />
