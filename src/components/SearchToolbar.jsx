@@ -1,10 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, ChevronUp, ChevronDown, SlidersHorizontal, Clock, X } from 'lucide-react';
+import { ArrowLeft, ChevronUp, ChevronDown, SlidersHorizontal, Clock, X, Star, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import SavedSearchesDrawer from './SavedSearchesDrawer';
 
 export default function SearchToolbar({ query, onQueryChange, onClose, onNav, resultCount, currentIndex, messages, onAdvancedSearch }) {
   const [showFilters, setShowFilters] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [showSavedSearches, setShowSavedSearches] = useState(false);
+  const [searchName, setSearchName] = useState('');
   const [searchHistory, setSearchHistory] = useState([]);
   const [filters, setFilters] = useState({
     sender: '',
@@ -88,6 +92,31 @@ export default function SearchToolbar({ query, onQueryChange, onClose, onNav, re
       .map(m => m.sender)
   )].sort();
 
+  const saveCurrentSearch = () => {
+    if (!searchName.trim()) return;
+
+    const savedSearches = JSON.parse(localStorage.getItem('savedSearches') || '[]');
+    const newSearch = {
+      id: Date.now(),
+      name: searchName.trim(),
+      query: query,
+      filters: filters,
+      createdAt: new Date().toISOString()
+    };
+
+    savedSearches.push(newSearch);
+    localStorage.setItem('savedSearches', JSON.stringify(savedSearches));
+    
+    setSearchName('');
+    setShowSaveDialog(false);
+  };
+
+  const loadSavedSearch = (search) => {
+    onQueryChange(search.query);
+    setFilters(search.filters);
+    onAdvancedSearch?.(search.query, search.filters);
+  };
+
   return (
     <div className="bg-bg-header border-b border-gray-700 z-[19] animate-[slideDown_0.2s_ease]">
       {/* Main Search Bar */}
@@ -160,6 +189,26 @@ export default function SearchToolbar({ query, onQueryChange, onClose, onNav, re
         <Button
           variant="ghost"
           size="icon"
+          onClick={() => setShowSavedSearches(true)}
+          className="text-gray-400 hover:text-gray-200 h-8 w-8"
+          title="Saved searches"
+        >
+          <Star size={20} />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowSaveDialog(!showSaveDialog)}
+          className="text-gray-400 hover:text-gray-200 h-8 w-8"
+          title="Save current search"
+        >
+          <Save size={20} />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setShowFilters(!showFilters)}
           className={`h-8 w-8 ${hasActiveFilters ? 'text-primary' : 'text-gray-400 hover:text-gray-200'}`}
           title="Advanced filters"
@@ -189,6 +238,47 @@ export default function SearchToolbar({ query, onQueryChange, onClose, onNav, re
           </Button>
         </div>
       </div>
+
+      {/* Save Search Dialog */}
+      {showSaveDialog && (
+        <div className="px-4 pb-3 border-t border-gray-700 bg-bg-sidebar/50 animate-[slideDown_0.2s_ease]">
+          <div className="mt-3">
+            <label className="text-xs text-gray-400 mb-1 block">Save this search as:</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={searchName}
+                onChange={(e) => setSearchName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveCurrentSearch();
+                  if (e.key === 'Escape') setShowSaveDialog(false);
+                }}
+                placeholder="Enter search name..."
+                autoFocus
+                className="flex-1 bg-bg-input border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none focus:border-primary"
+              />
+              <Button
+                onClick={saveCurrentSearch}
+                disabled={!searchName.trim()}
+                className="bg-primary hover:bg-primary/90 text-white px-4"
+              >
+                Save
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => setShowSaveDialog(false)}
+                className="text-gray-400 hover:text-gray-200"
+              >
+                Cancel
+              </Button>
+            </div>
+            <div className="text-xs text-gray-500 mt-2">
+              {query && <span>Query: "{query}"</span>}
+              {hasActiveFilters && <span className="ml-2">• With active filters</span>}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Advanced Filters Panel */}
       {showFilters && (
@@ -270,6 +360,13 @@ export default function SearchToolbar({ query, onQueryChange, onClose, onNav, re
           )}
         </div>
       )}
+
+      {/* Saved Searches Drawer */}
+      <SavedSearchesDrawer
+        open={showSavedSearches}
+        onClose={() => setShowSavedSearches(false)}
+        onSelectSearch={loadSavedSearch}
+      />
     </div>
   );
 }

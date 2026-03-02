@@ -25,6 +25,9 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 - Robust line parser with multiline message continuation support.
 - Message list rendering with grouped bubbles and date separators.
 - Real-time message search with highlight and up/down navigation.
+- Search history tracking - automatically saves your recent searches.
+- Saved searches - save frequently used search queries with filters for quick access.
+- Advanced search filters (sender, date range, media only, links only).
 - Jump-to-date action from the header menu.
 - Date range filter to show messages between specific dates.
 - Analytics drawer for total message count, media-omitted count, and sender distribution.
