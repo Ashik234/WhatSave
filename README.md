@@ -32,6 +32,8 @@ It parses exported `.txt` files (or `.zip` files that contain a `.txt`) directly
 - Date range filter to show messages between specific dates.
 - Analytics drawer for total message count, media-omitted count, and sender distribution.
 - Dark/light theme toggle.
+- Multiple color schemes (WhatsApp, Telegram, Discord, Neutral).
+- Customizable message bubble styles (Default, Rounded, Sharp, Minimal, iOS, Telegram).
 - Adjustable font size with live preview.
 - Responsive desktop/mobile layout.
 

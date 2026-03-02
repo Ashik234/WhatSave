@@ -8,7 +8,7 @@ import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
 import Logo from './Logo';
 
-export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews }) {
+export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews, bubbleStyle }) {
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -204,6 +204,7 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
             searchQuery={searchQuery}
             highlightId={searchResults[searchPointer]}
             showLinkPreviews={showLinkPreviews}
+            bubbleStyle={bubbleStyle}
           />
         )}
 

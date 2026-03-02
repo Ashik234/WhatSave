@@ -3,11 +3,12 @@ import { Check, FileText, Bookmark, Music } from 'lucide-react';
 import { CopyIcon } from '@/components/ui/copy';
 import { Button } from '@/components/ui/button';
 import { formatMessageContent, getColor } from '../utils/helpers';
+import { getBubbleStyle } from '../config/bubbleStyles';
 import MediaModal from './MediaModal';
 import LinkPreview from './LinkPreview';
 import Toast from './Toast';
 
-export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews }) {
+export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews, bubbleStyle = 'default' }) {
   const highlightRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [hoveredMessageId, setHoveredMessageId] = useState(null);
@@ -210,6 +211,9 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
           // Calculate message number (excluding date separators)
           const messageNumber = messages.slice(0, index).filter(m => m.type === 'msg').length + 1;
           
+          // Get bubble style
+          const currentBubbleStyle = getBubbleStyle(bubbleStyle, item.isMe);
+          
           lastSender = item.sender;
 
           return (
@@ -249,11 +253,13 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
                 </div>
               )}
               
-              <div className={`rounded-lg relative text-sm leading-[19px] text-gray-200 shadow-sm min-w-[80px] break-words border-0 w-fit max-w-full block py-1.5 px-2 ${
+              <div className={`rounded-lg relative text-sm leading-[19px] text-gray-200 shadow-sm min-w-[80px] break-words border-0 w-fit max-w-full block py-1.5 px-2 transition-all ${
                 item.isMe 
-                  ? 'bg-msg-out rounded-tr-none' 
-                  : 'bg-msg-in rounded-tl-none'
-              } ${isBookmarked ? 'ring-2 ring-yellow-400/50' : ''}`}>
+                  ? 'bg-msg-out' 
+                  : 'bg-msg-in'
+              } ${isBookmarked ? 'ring-2 ring-yellow-400/50' : ''}`}
+              style={currentBubbleStyle}
+              >
                 {!item.isMe && isFirst && (
                   <div className="flex items-center gap-2 mb-0.5">
                     <div 

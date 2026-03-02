@@ -1,7 +1,8 @@
-import { ArrowLeft, Type, Link, Palette } from 'lucide-react';
+import { ArrowLeft, Type, Link, Palette, MessageSquare } from 'lucide-react';
 import ThemeSelector from './ThemeSelector';
+import { bubbleStyles } from '../config/bubbleStyles';
 
-export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes }) {
+export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange }) {
   const fontSizes = [
     { label: 'Small', value: 12 },
     { label: 'Medium', value: 14 },
@@ -113,6 +114,53 @@ export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChan
               />
               <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
             </label>
+          </div>
+        </div>
+
+        {/* Bubble Style Section */}
+        <div className="mb-6 pb-6 border-b border-gray-700">
+          <div className="flex items-center gap-2 mb-4">
+            <MessageSquare size={20} className="text-primary" />
+            <h4 className="text-primary text-sm font-semibold uppercase tracking-wide">Message Bubbles</h4>
+          </div>
+          
+          <div className="text-gray-400 text-sm mb-4">Choose your bubble style</div>
+          
+          <div className="grid grid-cols-2 gap-3">
+            {Object.entries(bubbleStyles).map(([key, style]) => (
+              <button
+                key={key}
+                onClick={() => onBubbleStyleChange(key)}
+                className={`p-3 rounded-lg border transition-all text-left ${
+                  bubbleStyle === key
+                    ? 'bg-primary/20 border-primary'
+                    : 'bg-bg-input border-gray-700 hover:border-primary/50'
+                }`}
+              >
+                <div className="text-sm font-medium text-gray-200 mb-1">{style.name}</div>
+                <div className="text-xs text-gray-400 mb-3">{style.description}</div>
+                
+                {/* Visual Preview */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-end">
+                    <div 
+                      className="bg-msg-out text-gray-200 text-[10px] px-2 py-1 max-w-[70%]"
+                      style={style.outgoing}
+                    >
+                      Outgoing
+                    </div>
+                  </div>
+                  <div className="flex justify-start">
+                    <div 
+                      className="bg-msg-in text-gray-200 text-[10px] px-2 py-1 max-w-[70%]"
+                      style={style.incoming}
+                    >
+                      Incoming
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 

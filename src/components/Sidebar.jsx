@@ -19,7 +19,7 @@ import LinksDrawer from './LinksDrawer';
 import BookmarksDrawer from './BookmarksDrawer';
 import MediaGalleryDrawer from './MediaGalleryDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange, bookmarkedMessages, onRemoveBookmark, onJumpToMessage, scheme, onSchemeChange, availableSchemes }) {
+export default function Sidebar({ open, onClose, onFileLoad, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange, bookmarkedMessages, onRemoveBookmark, onJumpToMessage, scheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -185,6 +185,8 @@ export default function Sidebar({ open, onClose, onFileLoad, stats, messages, pr
         currentScheme={scheme}
         onSchemeChange={onSchemeChange}
         availableSchemes={availableSchemes}
+        bubbleStyle={bubbleStyle}
+        onBubbleStyleChange={onBubbleStyleChange}
       />
       <InfoDrawer 
         open={activeDrawer === 'info'} 

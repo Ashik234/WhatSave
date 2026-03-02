@@ -22,54 +22,6 @@ const isValidColor = (color) => {
   return hexPattern.test(color) || rgbPattern.test(color);
 };
 
-// Validate theme configuration structure
-const validateThemeConfig = () => {
-  const errors = [];
-  
-  Object.entries(THEME_SCHEMES).forEach(([schemeKey, scheme]) => {
-    // Check if scheme has name and primary
-    if (!scheme.name) {
-      errors.push(`Scheme "${schemeKey}" is missing name`);
-    }
-    if (!scheme.primary) {
-      errors.push(`Scheme "${schemeKey}" is missing primary color`);
-    } else if (!isValidColor(scheme.primary)) {
-      errors.push(`Scheme "${schemeKey}" has invalid primary color: ${scheme.primary}`);
-    }
-    
-    // Check dark and light modes
-    ['dark', 'light'].forEach(mode => {
-      if (!scheme[mode]) {
-        errors.push(`Scheme "${schemeKey}" is missing ${mode} mode`);
-        return;
-      }
-      
-      // Check all required tokens
-      REQUIRED_TOKENS.forEach(token => {
-        if (!scheme[mode][token]) {
-          errors.push(`Scheme "${schemeKey}" ${mode} mode is missing token: ${token}`);
-        } else if (!isValidColor(scheme[mode][token])) {
-          errors.push(`Scheme "${schemeKey}" ${mode} mode has invalid color for ${token}: ${scheme[mode][token]}`);
-        }
-      });
-    });
-  });
-  
-  if (errors.length > 0) {
-    console.error('Theme configuration validation errors:', errors);
-    if (process.env.NODE_ENV === 'development') {
-      throw new Error(`Theme configuration is invalid:\n${errors.join('\n')}`);
-    }
-  }
-  
-  return errors.length === 0;
-};
-
-// Validate on module load (only in development)
-if (process.env.NODE_ENV === 'development') {
-  validateThemeConfig();
-}
-
 export const THEME_SCHEMES = {
   whatsapp: {
     name: 'WhatsApp',
@@ -187,3 +139,51 @@ export const THEME_SCHEMES = {
 
 export const DEFAULT_SCHEME = 'whatsapp';
 export const STORAGE_KEY = 'theme-scheme';
+
+// Validate theme configuration structure
+const validateThemeConfig = () => {
+  const errors = [];
+  
+  Object.entries(THEME_SCHEMES).forEach(([schemeKey, scheme]) => {
+    // Check if scheme has name and primary
+    if (!scheme.name) {
+      errors.push(`Scheme "${schemeKey}" is missing name`);
+    }
+    if (!scheme.primary) {
+      errors.push(`Scheme "${schemeKey}" is missing primary color`);
+    } else if (!isValidColor(scheme.primary)) {
+      errors.push(`Scheme "${schemeKey}" has invalid primary color: ${scheme.primary}`);
+    }
+    
+    // Check dark and light modes
+    ['dark', 'light'].forEach(mode => {
+      if (!scheme[mode]) {
+        errors.push(`Scheme "${schemeKey}" is missing ${mode} mode`);
+        return;
+      }
+      
+      // Check all required tokens
+      REQUIRED_TOKENS.forEach(token => {
+        if (!scheme[mode][token]) {
+          errors.push(`Scheme "${schemeKey}" ${mode} mode is missing token: ${token}`);
+        } else if (!isValidColor(scheme[mode][token])) {
+          errors.push(`Scheme "${schemeKey}" ${mode} mode has invalid color for ${token}: ${scheme[mode][token]}`);
+        }
+      });
+    });
+  });
+  
+  if (errors.length > 0) {
+    console.error('Theme configuration validation errors:', errors);
+    if (process.env.NODE_ENV === 'development') {
+      throw new Error(`Theme configuration is invalid:\n${errors.join('\n')}`);
+    }
+  }
+  
+  return errors.length === 0;
+};
+
+// Validate on module load (only in development)
+if (process.env.NODE_ENV === 'development') {
+  validateThemeConfig();
+}

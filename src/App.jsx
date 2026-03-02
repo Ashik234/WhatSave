@@ -13,6 +13,7 @@ function App() {
   const { scheme, mode, setScheme, toggleMode, availableSchemes } = useTheme();
   const [fontSize, setFontSize] = useState(14);
   const [showLinkPreviews, setShowLinkPreviews] = useState(true);
+  const [bubbleStyle, setBubbleStyle] = useState('default');
   const [messages, setMessages] = useState([]);
   const [filteredMessages, setFilteredMessages] = useState([]);
   const [dateRange, setDateRange] = useState({ start: null, end: null });
@@ -40,6 +41,11 @@ function App() {
     if (savedLinkPreviews !== null) {
       setShowLinkPreviews(savedLinkPreviews === 'true');
     }
+
+    const savedBubbleStyle = localStorage.getItem('bubbleStyle');
+    if (savedBubbleStyle) {
+      setBubbleStyle(savedBubbleStyle);
+    }
   }, []);
 
   useEffect(() => {
@@ -49,6 +55,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem('showLinkPreviews', showLinkPreviews.toString());
   }, [showLinkPreviews]);
+
+  useEffect(() => {
+    localStorage.setItem('bubbleStyle', bubbleStyle);
+  }, [bubbleStyle]);
 
   useEffect(() => {
     // Apply filters
@@ -203,6 +213,8 @@ function App() {
           scheme={scheme}
           onSchemeChange={setScheme}
           availableSchemes={availableSchemes}
+          bubbleStyle={bubbleStyle}
+          onBubbleStyleChange={setBubbleStyle}
         />
         {sidebarOpen && (
           <div 
@@ -221,6 +233,7 @@ function App() {
           dateRange={dateRange}
           mediaOnly={mediaOnly}
           showLinkPreviews={showLinkPreviews}
+          bubbleStyle={bubbleStyle}
         />
         <Toast show={toast.show} message={toast.message} />
       </div>
