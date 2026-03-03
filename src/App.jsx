@@ -6,6 +6,7 @@ import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
 import { parseChat } from './utils/parser';
 import { useTheme } from './hooks/useTheme';
+import { saveChat, loadLastChat } from './lib/storage'; // newly added indexeddb storage helpers
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,30 @@ function App() {
     const saved = localStorage.getItem('bookmarkedMessages');
     return saved ? JSON.parse(saved) : [];
   });
+
+  // try to restore last chat from indexedDB
+  useEffect(() => {
+    let cancelled = false;
+    async function restore() {
+      try {
+        const saved = await loadLastChat();
+        if (saved && !cancelled) {
+          setMessages(saved.messages || []);
+          setFilteredMessages(saved.messages || []);
+          setStats(saved.stats || { total: 0, media: 0, senders: {} });
+          setChatInfo({
+            name: saved.chatName || 'Chat',
+            meta: saved.stats ? `${saved.stats.total.toLocaleString()} messages` : ''
+          });
+          showToast('Loaded last chat from storage');
+        }
+      } catch (e) {
+        console.error('error restoring chat', e);
+      }
+    }
+    restore();
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     setTimeout(() => setLoading(false), 800);
@@ -124,6 +149,18 @@ function App() {
       setDateRange({ start: null, end: null });
       setMediaOnly(false);
       if (window.innerWidth <= 800) setSidebarOpen(false);
+
+      // persist chat to indexedDB
+      try {
+        await saveChat({
+          chatName: result.chatName,
+          messages: result.messages,
+          stats: result.stats,
+          timestamp: Date.now()
+        });
+      } catch (ignore) {
+        console.warn('failed to save chat', ignore);
+      }
       
       // Hide progress after a short delay
       setTimeout(() => {
