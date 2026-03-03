@@ -8,7 +8,7 @@ import MediaModal from './MediaModal';
 import LinkPreview from './LinkPreview';
 import Toast from './Toast';
 
-export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews, bubbleStyle = 'default' }) {
+export default function MessageList({ messages, searchQuery, highlightId, showLinkPreviews, bubbleStyle = 'default', selectionMode = false, selectedMessages = [], onToggleSelect }) {
   const highlightRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [hoveredMessageId, setHoveredMessageId] = useState(null);
@@ -207,6 +207,7 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
           const isHighlighted = item.id === highlightId;
           const content = formatMessageContent(item.content, searchQuery, isHighlighted);
           const isBookmarked = bookmarkedMessages.includes(item.id);
+          const isSelected = selectedMessages.includes(item.id);
           
           // Calculate message number (excluding date separators)
           const messageNumber = messages.slice(0, index).filter(m => m.type === 'msg').length + 1;
@@ -223,12 +224,28 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
               ref={isHighlighted ? highlightRef : null}
               className={`flex flex-col max-w-[65%] md:max-w-[min(65%,690px)] mb-0.5 relative group ${
                 item.isMe ? 'self-end items-end' : 'self-start items-start'
-              } ${isFirst ? 'mt-1.5' : ''} ${isBookmarked ? 'bookmarked' : ''}`}
+              } ${isFirst ? 'mt-1.5' : ''} ${isBookmarked ? 'bookmarked' : ''} ${selectionMode ? 'cursor-pointer' : ''}`}
               onMouseEnter={() => setHoveredMessageId(item.id)}
               onMouseLeave={() => setHoveredMessageId(null)}
+              onClick={() => selectionMode && onToggleSelect?.(item.id)}
             >
+              {/* Selection checkbox */}
+              {selectionMode && (
+                <div className={`absolute -top-2 ${item.isMe ? 'left-0' : 'right-0'} z-10`}>
+                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                    isSelected 
+                      ? 'bg-primary border-primary' 
+                      : 'bg-gray-700 border-gray-500 group-hover:border-primary'
+                  }`}>
+                    {isSelected && (
+                      <Check size={14} className="text-white" />
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Action buttons */}
-              {hoveredMessageId === item.id && (
+              {!selectionMode && hoveredMessageId === item.id && (
                 <div className={`absolute -top-2 ${item.isMe ? 'right-0' : 'left-0'} flex gap-1 z-10 opacity-0 group-hover:opacity-100 transition-all`}>
                   <Button
                     variant="ghost"
@@ -257,7 +274,7 @@ export default function MessageList({ messages, searchQuery, highlightId, showLi
                 item.isMe 
                   ? 'bg-msg-out' 
                   : 'bg-msg-in'
-              } ${isBookmarked ? 'ring-2 ring-yellow-400/50' : ''}`}
+              } ${isBookmarked ? 'ring-2 ring-yellow-400/50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}
               style={currentBubbleStyle}
               >
                 {!item.isMe && isFirst && (

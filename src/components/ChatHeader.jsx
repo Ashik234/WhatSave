@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { MoreVertical, Calendar, ArrowDown } from 'lucide-react';
+import { MoreVertical, Calendar, ArrowDown, CheckSquare } from 'lucide-react';
 import { MenuIcon } from '@/components/ui/menu';
 import { SearchIcon } from '@/components/ui/search';
 import { Button } from '@/components/ui/button';
 import DateSheet from './DateSheet';
 
-export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, messages, showToast, profileImage }) {
+export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, messages, showToast, profileImage, onSelectionToggle, selectionMode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
 
@@ -56,6 +56,19 @@ export default function ChatHeader({ chatInfo, onMenuToggle, onSearchToggle, mes
                 title="Search"
               >
                 <SearchIcon size={20} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onSelectionToggle}
+                className={`border-none p-2 flex-shrink-0 ${
+                  selectionMode 
+                    ? 'bg-primary/20 text-primary hover:bg-primary/30' 
+                    : 'bg-transparent text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                }`}
+                title="Select messages"
+              >
+                <CheckSquare size={20} />
               </Button>
               <div className="relative inline-block flex-shrink-0">
                 <Button

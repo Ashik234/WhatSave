@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Smile, Plus, Mic } from 'lucide-react';
+import { MessageCircle, Smile, Plus, Mic, CheckSquare } from 'lucide-react';
 import { ArrowUpIcon } from '@/components/ui/arrow-up';
 import { ArrowDownIcon } from '@/components/ui/arrow-down';
 import { Button } from '@/components/ui/button';
 import ChatHeader from './ChatHeader';
 import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
+import BulkOperationsToolbar from './BulkOperationsToolbar';
 import Logo from './Logo';
 
 export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews, bubbleStyle }) {
@@ -15,6 +16,8 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   const [searchPointer, setSearchPointer] = useState(-1);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedMessages, setSelectedMessages] = useState([]);
   const viewportRef = useRef(null);
   const hasScrolledRef = useRef(false);
 
@@ -133,7 +136,74 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
     }
   };
 
+  const toggleSelectionMode = () => {
+    setSelectionMode(!selectionMode);
+    if (selectionMode) {
+      setSelectedMessages([]);
+    }
+  };
+
+  const toggleMessageSelection = (messageId) => {
+    setSelectedMessages(prev => 
+      prev.includes(messageId)
+        ? prev.filter(id => id !== messageId)
+        : [...prev, messageId]
+    );
+  };
+
+  const selectAllMessages = () => {
+    const allMessageIds = messages
+      .filter(m => m.type === 'msg')
+      .map(m => m.id);
+    setSelectedMessages(allMessageIds);
+  };
+
+  const deselectAllMessages = () => {
+    setSelectedMessages([]);
+  };
+
+  const handleBulkBookmark = () => {
+    const existingBookmarks = JSON.parse(localStorage.getItem('bookmarkedMessages') || '[]');
+    const newBookmarks = [...new Set([...existingBookmarks, ...selectedMessages])];
+    localStorage.setItem('bookmarkedMessages', JSON.stringify(newBookmarks));
+    
+    showToast(`${selectedMessages.length} messages bookmarked`);
+    setSelectionMode(false);
+    setSelectedMessages([]);
+  };
+
+  const handleBulkExport = () => {
+    const selectedMessagesData = messages.filter(m => selectedMessages.includes(m.id));
+    
+    // Create export text
+    let exportText = `WhatsApp Chat Export - ${chatInfo.name}\n`;
+    exportText += `Exported: ${new Date().toLocaleString()}\n`;
+    exportText += `Messages: ${selectedMessages.length}\n`;
+    exportText += `\n${'='.repeat(50)}\n\n`;
+    
+    selectedMessagesData.forEach(msg => {
+      if (msg.type === 'msg') {
+        const timestamp = msg.timestamp ? new Date(msg.timestamp).toLocaleString() : msg.time;
+        exportText += `[${timestamp}] ${msg.sender}: ${msg.content}\n`;
+      }
+    });
+    
+    // Download as file
+    const blob = new Blob([exportText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chat-export-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    showToast(`${selectedMessages.length} messages exported`);
+    setSelectionMode(false);
+    setSelectedMessages([]);
+  };
+
   const hasActiveFilter = (dateRange && (dateRange.start || dateRange.end)) || mediaOnly;
+  const totalMessages = messages.filter(m => m.type === 'msg').length;
 
   return (
     <main className="flex-1 flex flex-col bg-bg-main relative border-l border-gray-700 z-10">
@@ -151,6 +221,8 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
         messages={messages}
         showToast={showToast}
         profileImage={profileImage}
+        onSelectionToggle={toggleSelectionMode}
+        selectionMode={selectionMode}
       />
 
       {searchActive && (
@@ -163,6 +235,18 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
           currentIndex={searchPointer}
           messages={messages}
           onAdvancedSearch={handleSearch}
+        />
+      )}
+
+      {selectionMode && (
+        <BulkOperationsToolbar
+          selectedCount={selectedMessages.length}
+          totalMessages={totalMessages}
+          onSelectAll={selectAllMessages}
+          onDeselectAll={deselectAllMessages}
+          onBulkBookmark={handleBulkBookmark}
+          onBulkExport={handleBulkExport}
+          onCancel={toggleSelectionMode}
         />
       )}
 
@@ -205,6 +289,9 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
             highlightId={searchResults[searchPointer]}
             showLinkPreviews={showLinkPreviews}
             bubbleStyle={bubbleStyle}
+            selectionMode={selectionMode}
+            selectedMessages={selectedMessages}
+            onToggleSelect={toggleMessageSelection}
           />
         )}
 
