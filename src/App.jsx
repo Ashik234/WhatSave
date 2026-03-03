@@ -6,7 +6,7 @@ import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
 import { parseChat } from './utils/parser';
 import { useTheme } from './hooks/useTheme';
-import { saveChat, loadLastChat } from './lib/storage'; // newly added indexeddb storage helpers
+import { saveChat, loadLastChat, getAllChats, deleteChat } from './lib/storage'; // indexeddb storage helpers
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -29,21 +29,26 @@ function App() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // try to restore last chat from indexedDB
+  const [savedChats, setSavedChats] = useState([]);
+
+  // try to restore last chat from indexedDB and load list
   useEffect(() => {
     let cancelled = false;
     async function restore() {
       try {
-        const saved = await loadLastChat();
-        if (saved && !cancelled) {
-          setMessages(saved.messages || []);
-          setFilteredMessages(saved.messages || []);
-          setStats(saved.stats || { total: 0, media: 0, senders: {} });
-          setChatInfo({
-            name: saved.chatName || 'Chat',
-            meta: saved.stats ? `${saved.stats.total.toLocaleString()} messages` : ''
-          });
-          showToast('Loaded last chat from storage');
+        const [last, all] = await Promise.all([loadLastChat(), getAllChats()]);
+        if (!cancelled) {
+          if (last) {
+            setMessages(last.messages || []);
+            setFilteredMessages(last.messages || []);
+            setStats(last.stats || { total: 0, media: 0, senders: {} });
+            setChatInfo({
+              name: last.chatName || 'Chat',
+              meta: last.stats ? `${last.stats.total.toLocaleString()} messages` : ''
+            });
+            showToast('Loaded last chat from storage');
+          }
+          setSavedChats(all);
         }
       } catch (e) {
         console.error('error restoring chat', e);
@@ -152,11 +157,16 @@ function App() {
 
       // persist chat to indexedDB
       try {
-        await saveChat({
+        const saved = await saveChat({
           chatName: result.chatName,
           messages: result.messages,
           stats: result.stats,
           timestamp: Date.now()
+        });
+        // update local list
+        setSavedChats(prev => {
+          const others = prev.filter(c => c.id !== saved.id);
+          return [saved, ...others];
         });
       } catch (ignore) {
         console.warn('failed to save chat', ignore);
@@ -174,6 +184,31 @@ function App() {
 
   const toggleTheme = () => {
     toggleMode();
+  };
+
+  const loadSavedChat = (chat) => {
+    if (!chat) return;
+    setMessages(chat.messages || []);
+    setFilteredMessages(chat.messages || []);
+    setStats(chat.stats || { total: 0, media: 0, senders: {} });
+    setChatInfo({
+      name: chat.chatName || 'Chat',
+      meta: chat.stats ? `${chat.stats.total.toLocaleString()} messages` : ''
+    });
+    setDateRange({ start: null, end: null });
+    setMediaOnly(false);
+    if (window.innerWidth <= 800) setSidebarOpen(false);
+    showToast(`Loaded '${chat.chatName || 'Chat'}'`);
+  };
+
+  const removeSavedChat = async (id) => {
+    try {
+      await deleteChat(id);
+      setSavedChats(prev => prev.filter(c => c.id !== id));
+      showToast('Chat removed');
+    } catch (e) {
+      console.error('delete failed', e);
+    }
   };
 
   const handleFontSizeChange = (newSize) => {
@@ -229,6 +264,9 @@ function App() {
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           onFileLoad={handleFileLoad}
+          savedChats={savedChats}
+          onSelectSaved={loadSavedChat}
+          onDeleteSaved={removeSavedChat}
           stats={stats}
           messages={messages}
           profileImage={profileImage}

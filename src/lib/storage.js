@@ -48,6 +48,34 @@ export async function getAllChats() {
   });
 }
 
+export async function getChat(id) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_CHATS, 'readonly');
+    const store = tx.objectStore(STORE_CHATS);
+    const req = store.get(id);
+    req.onsuccess = () => {
+      db.close();
+      resolve(req.result);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function deleteChat(id) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_CHATS, 'readwrite');
+    const store = tx.objectStore(STORE_CHATS);
+    const req = store.delete(id);
+    req.onsuccess = () => {
+      db.close();
+      resolve();
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
 export async function loadLastChat() {
   const chats = await getAllChats();
   if (chats.length === 0) return null;
