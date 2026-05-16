@@ -10,7 +10,7 @@ import BulkOperationsToolbar from './BulkOperationsToolbar';
 import Logo from './Logo';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
-export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews, bubbleStyle }) {
+export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews, bubbleStyle, onReload }) {
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -19,8 +19,13 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedMessages, setSelectedMessages] = useState([]);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const viewportRef = useRef(null);
   const hasScrolledRef = useRef(false);
+  const pullStartYRef = useRef(null);
+  const PULL_THRESHOLD = 70;
+  const PULL_MAX = 120;
 
   // Auto-scroll to bottom when messages are first loaded
   useEffect(() => {
@@ -41,6 +46,42 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
       const { scrollTop, scrollHeight, clientHeight } = viewportRef.current;
       setShowScrollTop(scrollTop > 500);
       setShowScrollBottom(scrollTop < scrollHeight - clientHeight - 500);
+    }
+  };
+
+  const handleTouchStart = (e) => {
+    if (isRefreshing) return;
+    if (viewportRef.current && viewportRef.current.scrollTop === 0) {
+      pullStartYRef.current = e.touches[0].clientY;
+    } else {
+      pullStartYRef.current = null;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (pullStartYRef.current == null || isRefreshing) return;
+    const delta = e.touches[0].clientY - pullStartYRef.current;
+    if (delta <= 0) {
+      setPullDistance(0);
+      return;
+    }
+    const damped = Math.min(PULL_MAX, delta * 0.5);
+    setPullDistance(damped);
+  };
+
+  const handleTouchEnd = async () => {
+    if (pullStartYRef.current == null) return;
+    pullStartYRef.current = null;
+    if (pullDistance >= PULL_THRESHOLD && onReload && !isRefreshing) {
+      setIsRefreshing(true);
+      try {
+        await onReload();
+      } finally {
+        setPullDistance(0);
+        setIsRefreshing(false);
+      }
+    } else {
+      setPullDistance(0);
     }
   };
 
@@ -284,11 +325,45 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
         </div>
       )}
 
-      <div 
+      <div
         className="flex-1 overflow-y-auto px-[5%] py-5 relative z-10 messages-viewport"
         ref={viewportRef}
         onScroll={handleScroll}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
       >
+        {(pullDistance > 0 || isRefreshing) && (
+          <div
+            className="absolute top-0 left-0 right-0 flex items-center justify-center pointer-events-none z-20"
+            style={{
+              height: `${isRefreshing ? PULL_THRESHOLD : pullDistance}px`,
+              transition: pullStartYRef.current ? 'none' : 'height 0.2s ease',
+            }}
+          >
+            <div className="flex flex-col items-center gap-1 text-primary">
+              <svg
+                width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                className={isRefreshing ? 'animate-spin' : ''}
+                style={{
+                  transform: isRefreshing ? 'none' : `rotate(${Math.min(360, (pullDistance / PULL_THRESHOLD) * 360)}deg)`,
+                }}
+              >
+                <path d="M21 12a9 9 0 1 1-3-6.7" />
+                <polyline points="21 4 21 10 15 10" />
+              </svg>
+              <span className="text-xs">
+                {isRefreshing
+                  ? 'Refreshing...'
+                  : pullDistance >= PULL_THRESHOLD
+                    ? 'Release to refresh'
+                    : 'Pull to refresh'}
+              </span>
+            </div>
+          </div>
+        )}
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 p-5">
             <div className="mb-5">

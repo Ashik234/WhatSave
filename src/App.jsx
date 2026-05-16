@@ -224,6 +224,29 @@ function App() {
     showToast(`Loaded '${chat.chatName || 'Chat'}'`);
   };
 
+  const reloadCurrentChat = async () => {
+    try {
+      const last = await loadLastChat();
+      if (!last) {
+        showToast('No saved chat to reload');
+        return;
+      }
+      setMessages(last.messages || []);
+      setFilteredMessages(last.messages || []);
+      setStats(last.stats || { total: 0, media: 0, senders: {} });
+      setChatInfo({
+        name: last.chatName || 'Chat',
+        meta: last.stats ? `${last.stats.total.toLocaleString()} messages` : ''
+      });
+      setDateRange({ start: null, end: null });
+      setMediaOnly(false);
+      showToast('Chat reloaded');
+    } catch (e) {
+      console.error('reload failed', e);
+      showToast('Reload failed');
+    }
+  };
+
   const removeSavedChat = async (id) => {
     try {
       await deleteChat(id);
@@ -334,6 +357,7 @@ function App() {
           mediaOnly={mediaOnly}
           showLinkPreviews={showLinkPreviews}
           bubbleStyle={bubbleStyle}
+          onReload={reloadCurrentChat}
         />
         <Toast show={toast.show} message={toast.message} />
         <ShortcutsHelpModal open={showShortcutsHelp} onClose={() => setShowShortcutsHelp(false)} />
