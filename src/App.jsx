@@ -4,8 +4,10 @@ import LoadingProgress from './components/LoadingProgress';
 import Sidebar from './components/Sidebar';
 import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
+import ShortcutsHelpModal from './components/ShortcutsHelpModal';
 import { parseChat } from './utils/parser';
 import { useTheme } from './hooks/useTheme';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { saveChat, loadLastChat, getAllChats, deleteChat } from './lib/storage'; // indexeddb storage helpers
 
 function App() {
@@ -30,6 +32,14 @@ function App() {
   });
 
   const [savedChats, setSavedChats] = useState([]);
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+
+  useKeyboardShortcuts([
+    { key: '?', shift: true, handler: () => setShowShortcutsHelp(true) },
+    { key: 'b', ctrl: true, handler: () => setSidebarOpen(o => !o) },
+    { key: 't', handler: () => toggleMode() },
+    { key: 'Escape', handler: () => { setSidebarOpen(false); setShowShortcutsHelp(false); }, allowInInput: true },
+  ]);
 
   // try to restore last chat from indexedDB and load list
   useEffect(() => {
@@ -311,6 +321,7 @@ function App() {
           bubbleStyle={bubbleStyle}
         />
         <Toast show={toast.show} message={toast.message} />
+        <ShortcutsHelpModal open={showShortcutsHelp} onClose={() => setShowShortcutsHelp(false)} />
       </div>
     </div>
   );

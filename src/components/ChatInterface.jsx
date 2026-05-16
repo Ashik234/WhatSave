@@ -8,6 +8,7 @@ import SearchToolbar from './SearchToolbar';
 import MessageList from './MessageList';
 import BulkOperationsToolbar from './BulkOperationsToolbar';
 import Logo from './Logo';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 export default function ChatInterface({ messages, chatInfo, onMenuToggle, showToast, profileImage, dateRange, mediaOnly, showLinkPreviews, bubbleStyle }) {
   const [searchActive, setSearchActive] = useState(false);
@@ -201,6 +202,20 @@ export default function ChatInterface({ messages, chatInfo, onMenuToggle, showTo
     setSelectionMode(false);
     setSelectedMessages([]);
   };
+
+  useKeyboardShortcuts([
+    { key: '/', handler: () => { if (!searchActive) setSearchActive(true); } },
+    { key: 'k', ctrl: true, handler: () => setSearchActive(a => !a) },
+    { key: 'Escape', allowInInput: true, handler: () => {
+        if (searchActive) { setSearchActive(false); setSearchQuery(''); setSearchResults([]); setSearchPointer(-1); return; }
+        if (selectionMode) { setSelectionMode(false); setSelectedMessages([]); }
+    } },
+    { key: 'j', handler: () => { if (searchResults.length) navSearch('down'); } },
+    { key: 'k', handler: () => { if (searchResults.length) navSearch('up'); } },
+    { key: 's', handler: () => setSelectionMode(m => { if (m) setSelectedMessages([]); return !m; }) },
+    { sequence: ['g', 'g'], handler: () => scrollToTop() },
+    { key: 'G', shift: true, handler: () => scrollToBottom() },
+  ]);
 
   const hasActiveFilter = (dateRange && (dateRange.start || dateRange.end)) || mediaOnly;
   const totalMessages = messages.filter(m => m.type === 'msg').length;
