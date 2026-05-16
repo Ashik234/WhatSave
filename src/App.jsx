@@ -8,6 +8,7 @@ import ShortcutsHelpModal from './components/ShortcutsHelpModal';
 import { parseChat } from './utils/parser';
 import { useTheme } from './hooks/useTheme';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { fontFamilies, DEFAULT_FONT_FAMILY } from './config/fontFamilies';
 import { saveChat, loadLastChat, getAllChats, deleteChat } from './lib/storage'; // indexeddb storage helpers
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
   const [loadingProgress, setLoadingProgress] = useState({ show: false, progress: 0, stage: '' });
   const { scheme, mode, setScheme, toggleMode, availableSchemes } = useTheme();
   const [fontSize, setFontSize] = useState(14);
+  const [fontFamily, setFontFamily] = useState(DEFAULT_FONT_FAMILY);
   const [showLinkPreviews, setShowLinkPreviews] = useState(true);
   const [bubbleStyle, setBubbleStyle] = useState('default');
   const [messages, setMessages] = useState([]);
@@ -86,7 +88,18 @@ function App() {
     if (savedBubbleStyle) {
       setBubbleStyle(savedBubbleStyle);
     }
+
+    const savedFontFamily = localStorage.getItem('fontFamily');
+    if (savedFontFamily && fontFamilies[savedFontFamily]) {
+      setFontFamily(savedFontFamily);
+    }
   }, []);
+
+  useEffect(() => {
+    const stack = (fontFamilies[fontFamily] || fontFamilies[DEFAULT_FONT_FAMILY]).stack;
+    document.documentElement.style.setProperty('--app-font-family', stack);
+    localStorage.setItem('fontFamily', fontFamily);
+  }, [fontFamily]);
 
   useEffect(() => {
     localStorage.setItem('fontSize', fontSize.toString());
@@ -300,6 +313,8 @@ function App() {
           availableSchemes={availableSchemes}
           bubbleStyle={bubbleStyle}
           onBubbleStyleChange={setBubbleStyle}
+          fontFamily={fontFamily}
+          onFontFamilyChange={setFontFamily}
         />
         {sidebarOpen && (
           <div 

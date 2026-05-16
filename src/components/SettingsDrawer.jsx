@@ -1,8 +1,9 @@
-import { ArrowLeft, Type, Link, Palette, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Type, Link, Palette, MessageSquare, Baseline } from 'lucide-react';
 import ThemeSelector from './ThemeSelector';
 import { bubbleStyles } from '../config/bubbleStyles';
+import { fontFamilies } from '../config/fontFamilies';
 
-export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange }) {
+export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange, fontFamily, onFontFamilyChange }) {
   const fontSizes = [
     { label: 'Small', value: 12 },
     { label: 'Medium', value: 14 },
@@ -90,6 +91,35 @@ export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChan
               <div className="text-gray-200">This is how your messages will look</div>
               <div className="text-xs text-gray-400 mt-1">10:30 AM</div>
             </div>
+          </div>
+        </div>
+
+        {/* Font Family Section */}
+        <div className="mb-6 pb-6 border-b border-gray-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Baseline size={20} className="text-primary" />
+            <h4 className="text-primary text-sm font-semibold uppercase tracking-wide">Font Family</h4>
+          </div>
+
+          <div className="text-gray-400 text-sm mb-4">Choose a typeface for messages and UI</div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {Object.entries(fontFamilies).map(([key, font]) => (
+              <button
+                key={key}
+                onClick={() => onFontFamilyChange(key)}
+                className={`p-3 rounded-lg border transition-all text-left ${
+                  fontFamily === key
+                    ? 'bg-primary/20 border-primary'
+                    : 'bg-bg-input border-gray-700 hover:border-primary/50'
+                }`}
+                style={{ fontFamily: font.stack }}
+              >
+                <div className="text-sm font-medium text-gray-200">{font.name}</div>
+                <div className="text-xs text-gray-400 mt-0.5">{font.description}</div>
+                <div className="text-xs text-gray-300 mt-2 truncate">The quick brown fox</div>
+              </button>
+            ))}
           </div>
         </div>
 

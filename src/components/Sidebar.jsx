@@ -19,7 +19,7 @@ import LinksDrawer from './LinksDrawer';
 import BookmarksDrawer from './BookmarksDrawer';
 import MediaGalleryDrawer from './MediaGalleryDrawer';
 
-export default function Sidebar({ open, onClose, onFileLoad, savedChats = [], onSelectSaved, onDeleteSaved, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange, bookmarkedMessages, onRemoveBookmark, onJumpToMessage, scheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange }) {
+export default function Sidebar({ open, onClose, onFileLoad, savedChats = [], onSelectSaved, onDeleteSaved, stats, messages, profileImage, onProfileImageChange, onThemeToggle, fontSize, onFontSizeChange, dateRange, onDateRangeChange, onClearDateFilter, mediaOnly, onMediaOnlyChange, showToast, showLinkPreviews, onLinkPreviewsChange, bookmarkedMessages, onRemoveBookmark, onJumpToMessage, scheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange, fontFamily, onFontFamilyChange }) {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [chatLoaded, setChatLoaded] = useState(false);
 
@@ -195,6 +195,8 @@ export default function Sidebar({ open, onClose, onFileLoad, savedChats = [], on
         availableSchemes={availableSchemes}
         bubbleStyle={bubbleStyle}
         onBubbleStyleChange={onBubbleStyleChange}
+        fontFamily={fontFamily}
+        onFontFamilyChange={onFontFamilyChange}
       />
       <InfoDrawer 
         open={activeDrawer === 'info'} 
