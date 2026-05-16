@@ -1,0 +1,15 @@
+{
+  "name": "@whatsave/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./parser": "./src/parser.js",
+    "./helpers": "./src/helpers.js",
+    "./themeConfig": "./src/themeConfig.js",
+    "./bubbleStyles": "./src/bubbleStyles.js",
+    "./fontFamilies": "./src/fontFamilies.js"
+  }
+}
