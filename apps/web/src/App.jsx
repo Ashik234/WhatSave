@@ -5,10 +5,9 @@ import Sidebar from './components/Sidebar';
 import ChatInterface from './components/ChatInterface';
 import Toast from './components/Toast';
 import ShortcutsHelpModal from './components/ShortcutsHelpModal';
-import { parseChat } from './utils/parser';
+import { parseChat, fontFamilies, DEFAULT_FONT_FAMILY } from '@whatsave/core';
 import { useTheme } from './hooks/useTheme';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { fontFamilies, DEFAULT_FONT_FAMILY } from './config/fontFamilies';
 import { saveChat, loadLastChat, getAllChats, deleteChat } from './lib/storage'; // indexeddb storage helpers
 
 function App() {

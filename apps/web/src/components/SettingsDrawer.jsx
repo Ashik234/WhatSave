@@ -1,7 +1,6 @@
 import { ArrowLeft, Type, Link, Palette, MessageSquare, Baseline } from 'lucide-react';
 import ThemeSelector from './ThemeSelector';
-import { bubbleStyles } from '../config/bubbleStyles';
-import { fontFamilies } from '../config/fontFamilies';
+import { bubbleStyles, fontFamilies } from '@whatsave/core';
 
 export default function SettingsDrawer({ open, onClose, fontSize, onFontSizeChange, showLinkPreviews, onLinkPreviewsChange, currentScheme, onSchemeChange, availableSchemes, bubbleStyle, onBubbleStyleChange, fontFamily, onFontFamilyChange }) {
   const fontSizes = [

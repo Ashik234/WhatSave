@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { THEME_SCHEMES, DEFAULT_SCHEME, STORAGE_KEY } from '../config/themeConfig';
+import { THEME_SCHEMES, DEFAULT_SCHEME, STORAGE_KEY } from '@whatsave/core';
 
 const MODE_STORAGE_KEY = 'theme-mode';
 
