@@ -37,6 +37,12 @@ export async function createChat(db, { sourceFilename }) {
   return result.lastInsertRowId;
 }
 
+// Recorded as soon as the import knows its folder, before writing any file,
+// so deleteStaleImports can remove the folder if the app is killed mid-import.
+export async function setChatDir(db, id, chatDir) {
+  await db.runAsync('UPDATE chats SET chat_dir = ? WHERE id = ?', [chatDir, id]);
+}
+
 export async function finishChat(db, id, {
   name, chatDir, dateOrder, parserVersion, messageCount, mediaCount, firstTs, lastTs, lastPreview,
 }) {
