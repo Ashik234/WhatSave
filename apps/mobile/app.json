@@ -29,7 +29,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#0b141a"
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }
