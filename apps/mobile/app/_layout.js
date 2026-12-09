@@ -18,6 +18,7 @@ import { DB_NAME, initDb } from '../src/db/schema.js';
 import { deleteStaleImports } from '../src/db/chats.js';
 import { nativeFs } from '../src/import/nativeFs.js';
 import { setPendingImport } from '../src/import/pendingImport.js';
+import { toFileUri } from '../src/import/fileUri.js';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider.js';
 
 // Runs once when the database opens, before any screen renders.
@@ -42,8 +43,10 @@ function ShareIntentWatcher() {
     if (!hasShareIntent) return;
     let cancelled = false;
     (async () => {
+      // expo-share-intent gives 'file://' + a RAW path; names like
+      // 'John [Work].zip' must be encoded before expo-file-system sees them.
       let files = (shareIntent.files ?? []).map((f) => ({
-        uri: f.path, name: f.fileName, mimeType: f.mimeType,
+        uri: toFileUri(f.path), name: f.fileName, mimeType: f.mimeType,
       }));
       // Some apps share a chat as plain text instead of a file.
       if (files.length === 0 && shareIntent.text) {

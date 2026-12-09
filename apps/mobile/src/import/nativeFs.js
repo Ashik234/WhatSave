@@ -1,18 +1,18 @@
 // The real file system behind importChat's `fs` interface, on expo-file-system.
 // Tests use test/helpers/tempFs.mjs instead; importChat can't tell the two apart.
 //
-// Everything is a file:// URI string here. Paths.join percent-encodes each
-// part, so names with spaces ("WhatsApp Chat with Mom.txt") are safe.
+// Everything is a file:// URI string here, built with childUri (fileUri.js),
+// which percent-encodes every name. Paths.join is NOT used for names: it
+// leaves [ ] | unencoded, and Android's java.net.URI rejects them.
 //
 // URIs a listing returns are stored as-is: a message's media_path is the part
 // of the file's URI after the chat folder, so a screen rebuilds the file's
 // URI as `${chatDir}/${mediaPath}` (plain string concatenation; running it
-// through Paths.join again would encode the % signs a second time).
+// through an encoder again would encode the % signs a second time).
 
 import { File, Directory, Paths } from 'expo-file-system';
 import { unzip } from 'react-native-zip-archive';
-
-const trimSlash = (uri) => uri.replace(/\/+$/, '');
+import { childUri } from './fileUri.js';
 
 async function listFiles(dirUri) {
   const out = [];
@@ -30,9 +30,9 @@ async function listFiles(dirUri) {
 
 export const nativeFs = {
   // <app documents>/chats: one folder per chat, named by its id.
-  chatsRoot: () => trimSlash(Paths.join(Paths.document, 'chats')),
+  chatsRoot: () => childUri(Paths.document.uri, 'chats'),
 
-  join: (dirUri, ...parts) => trimSlash(Paths.join(trimSlash(dirUri), ...parts)),
+  join: (dirUri, ...parts) => childUri(dirUri, ...parts),
 
   makeDir: async (uri) => {
     new Directory(uri).create({ intermediates: true, idempotent: true });
