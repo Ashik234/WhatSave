@@ -3,7 +3,7 @@
 // SafeAreaProvider (from Exercise 4 on) must wrap the whole app once so
 // SafeAreaView / useSafeAreaInsets can read the notch / nav-bar sizes.
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Exercise from './exercises/Ex08Storage';
+import Exercise from './exercises/Ex09ZipMedia';
 
 export default function App() {
   return (
