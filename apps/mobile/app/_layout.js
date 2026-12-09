@@ -82,6 +82,7 @@ function ThemedStack() {
           name="import"
           options={{ presentation: 'modal', gestureEnabled: false, title: 'Importing chat' }}
         />
+        <Stack.Screen name="chat/[id]/info" options={{ presentation: 'modal', title: 'Chat info' }} />
       </Stack>
     </>
   );
