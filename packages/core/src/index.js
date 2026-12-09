@@ -1,4 +1,4 @@
-export { parseChat } from './parser.js';
+export { parseChat, parseChatText } from './parser.js';
 export {
   getColor,
   escapeHtml,

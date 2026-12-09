@@ -138,6 +138,15 @@ function readFile(file) {
   });
 }
 
+/**
+ * Platform-neutral parser: raw WhatsApp export text -> { messages, stats, chatName }.
+ * No FileReader / Blob / DOM, so it runs on web, React Native and Node.
+ * parseChat() above is the web wrapper that reads a File / ZIP first.
+ */
+export function parseChatText(text, myName = '', filename = 'Chat', mediaFiles = {}) {
+  return parseChatData(text, myName, filename, mediaFiles);
+}
+
 function parseChatData(text, myName, filename, mediaFiles = {}) {
   const messages = [];
   let messageOnlyCount = 0;
