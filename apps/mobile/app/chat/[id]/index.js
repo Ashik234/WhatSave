@@ -17,8 +17,10 @@ import { useTheme } from '../../../src/theme/ThemeProvider.js';
 import MessageBubble from '../../../src/components/MessageBubble.js';
 import DatePill from '../../../src/components/DatePill.js';
 import { withAlpha } from '../../../src/components/MessageText.js';
+import { createVisibilityStore, VisibilityContext } from '../../../src/chat/visibility.js';
 
 const TINT_MS = 2000;
+const VIEWABILITY = { itemVisiblePercentThreshold: 20 };
 
 export default function ChatScreen() {
   const params = useLocalSearchParams();
@@ -54,6 +56,14 @@ export default function ChatScreen() {
   const linkColor = mode === 'dark' ? '#53bdeb' : '#027eb5';
   const highlightColor = withAlpha(primary, 0.35);
   const myName = chat?.myName ?? '';
+  const chatDir = chat?.chatDir ?? null;
+
+  // Which rows are on screen, for video players (see src/chat/visibility.js).
+  // FlatList requires onViewableItemsChanged to never change, hence useRef.
+  const [visibility] = useState(createVisibilityStore);
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    visibility.setVisible(viewableItems.map((v) => v.item.id));
+  }).current;
 
   // Opened at a search hit: scroll there once the first page is in.
   const listRef = useRef(null);
@@ -97,19 +107,22 @@ export default function ChatScreen() {
     return (
       <MessageBubble
         message={item}
+        // Plain concatenation, not Paths.join: media_path is already URI-encoded.
+        mediaUri={item.mediaPath && chatDir ? `${chatDir}/${item.mediaPath}` : null}
         isMe={mine}
         showSender={isGroup}
         firstOfGroup={firstOfGroup}
         highlighted={item.seq === tintSeq}
         query={query}
         colors={colors}
+        primary={primary}
         shape={mine ? shapes.me : shapes.other}
         fontScale={fontScale}
         linkColor={linkColor}
         highlightColor={highlightColor}
       />
     );
-  }, [items, myName, isGroup, tintSeq, query, colors, shapes, fontScale, linkColor, highlightColor]);
+  }, [items, myName, chatDir, isGroup, tintSeq, query, colors, primary, shapes, fontScale, linkColor, highlightColor]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgMain }]}>
@@ -133,6 +146,7 @@ export default function ChatScreen() {
       {loading ? (
         <ActivityIndicator style={styles.loading} color={primary} />
       ) : (
+        <VisibilityContext value={visibility}>
         <FlatList
           ref={listRef}
           inverted
@@ -150,7 +164,10 @@ export default function ChatScreen() {
           initialNumToRender={20}
           windowSize={11}
           contentContainerStyle={styles.listContent}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={VIEWABILITY}
         />
+        </VisibilityContext>
       )}
     </View>
   );
