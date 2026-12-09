@@ -19,7 +19,12 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b141a"
       },
-      "package": "io.github.ashik234.whatsave"
+      "package": "io.github.ashik234.whatsave",
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "plugins": [
       "expo-status-bar",
@@ -63,6 +68,17 @@
       ],
       "expo-sharing"
     ],
-    "scheme": "whatsave"
+    "scheme": "whatsave",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fbea3e8f-ed23-43df-aa06-d6128ef0f1de"
+      }
+    },
+    "owner": "ashiik"
   }
 }
