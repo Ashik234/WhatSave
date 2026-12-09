@@ -31,7 +31,9 @@
         }
       ],
       "expo-sqlite",
-      "expo-image"
-    ]
+      "expo-image",
+      "expo-router"
+    ],
+    "scheme": "whatsave"
   }
 }
