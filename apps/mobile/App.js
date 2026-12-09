@@ -1,48 +1,106 @@
-import { StatusBar } from 'expo-status-bar';
+// Exercise 1: View + Text + StyleSheet
+//
+// Learn:
+// - <View> = <div>. Default flex-direction is COLUMN (web defaults row).
+// - <Text> required for ALL text. Plain string in <View> crashes.
+// - StyleSheet.create returns plain objects but enables RN optimizations.
+// - No CSS classes — pass style as prop. Combine via array: style={[a, b]}
+// - Numeric values are density-independent pixels. No "px" suffix.
+// - Limited CSS: flexbox, padding/margin, colors, borderRadius. No grid, no float, no @media.
+
 import { StyleSheet, Text, View } from 'react-native';
-import { DEFAULT_SCHEME, THEME_SCHEMES } from '@whatsave/core';
 
 export default function App() {
-  const scheme = THEME_SCHEMES[DEFAULT_SCHEME];
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>WhatSave Mobile</Text>
-      <Text style={styles.subtitle}>
-        Shared core works: default scheme = {DEFAULT_SCHEME}
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Exercise 1: View + Text</Text>
+        <Text style={styles.subtitle}>Layout basics</Text>
+      </View>
+
+      <View style={styles.row}>
+        <View style={[styles.box, styles.boxRed]}>
+          <Text style={styles.boxText}>A</Text>
+        </View>
+        <View style={[styles.box, styles.boxGreen]}>
+          <Text style={styles.boxText}>B</Text>
+        </View>
+        <View style={[styles.box, styles.boxBlue]}>
+          <Text style={styles.boxText}>C</Text>
+        </View>
+      </View>
+
+      <View style={styles.column}>
+        <Text style={styles.cell}>Column item 1</Text>
+        <Text style={styles.cell}>Column item 2</Text>
+        <Text style={styles.cell}>Column item 3</Text>
+      </View>
+
+      <Text style={styles.footer}>
+        Try: change flexDirection in styles.row to "column",
+        change justifyContent to "space-between",
+        change box width/height.
       </Text>
-      <Text style={styles.note}>
-        Primary color from @whatsave/core: {scheme?.primary ?? 'n/a'}
-      </Text>
-      <StatusBar style="auto" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: '#0b141a',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
+    paddingTop: 60,
+    paddingHorizontal: 20,
+  },
+  header: {
+    marginBottom: 30,
   },
   title: {
     color: '#e9edef',
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '600',
-    marginBottom: 12,
   },
   subtitle: {
     color: '#8696a0',
     fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 8,
+    marginTop: 4,
   },
-  note: {
-    color: '#00a884',
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 30,
+  },
+  box: {
+    width: 80,
+    height: 80,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxRed: { backgroundColor: '#e74c3c' },
+  boxGreen: { backgroundColor: '#00a884' },
+  boxBlue: { backgroundColor: '#3498db' },
+  boxText: {
+    color: '#fff',
+    fontSize: 28,
+    fontWeight: '700',
+  },
+  column: {
+    backgroundColor: '#1a2733',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 30,
+  },
+  cell: {
+    color: '#e9edef',
+    paddingVertical: 8,
+    borderBottomColor: '#2a3942',
+    borderBottomWidth: 1,
+  },
+  footer: {
+    color: '#8696a0',
     fontSize: 12,
-    marginTop: 16,
-    fontFamily: 'monospace',
+    fontStyle: 'italic',
+    textAlign: 'center',
   },
 });
