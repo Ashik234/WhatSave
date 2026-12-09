@@ -11,13 +11,15 @@
       "android"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.ashik234.whatsave"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b141a"
-      }
+      },
+      "package": "io.github.ashik234.whatsave"
     },
     "plugins": [
       "expo-status-bar",
@@ -30,9 +32,36 @@
           "backgroundColor": "#0b141a"
         }
       ],
-      "expo-sqlite",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": true
+        }
+      ],
       "expo-image",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": [
+            "*/*"
+          ],
+          "androidMultiIntentFilters": [
+            "*/*"
+          ],
+          "disableIOS": true
+        }
+      ],
+      "react-native-zip-archive",
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-sharing"
     ],
     "scheme": "whatsave"
   }
