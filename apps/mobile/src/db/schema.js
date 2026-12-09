@@ -50,6 +50,30 @@ const MIGRATIONS = [
     has_link INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX messages_chat_seq ON messages(chat_id, seq);
+
+  -- Search index (see docs/mobile/notes/04-search-fts.md).
+  -- External content: the index stores only the trigram lookup data and
+  -- reads the text itself from messages, so the text is not stored twice.
+  -- trigram = any 3+ character substring matches, case-insensitive.
+  CREATE VIRTUAL TABLE messages_fts USING fts5(
+    content, sender,
+    content='messages', content_rowid='id',
+    tokenize='trigram'
+  );
+  -- An external-content index does not update itself: triggers keep it in
+  -- step. Date separators (kind 'date') are never indexed.
+  CREATE TRIGGER messages_fts_insert AFTER INSERT ON messages
+  WHEN new.kind = 'msg' BEGIN
+    INSERT INTO messages_fts(rowid, content, sender)
+    VALUES (new.id, new.content, new.sender);
+  END;
+  -- Fires for cascade deletes too (deleting a chat deletes its messages).
+  -- 'delete' is an FTS5 command; it needs the old values to find the entries.
+  CREATE TRIGGER messages_fts_delete AFTER DELETE ON messages
+  WHEN old.kind = 'msg' BEGIN
+    INSERT INTO messages_fts(messages_fts, rowid, content, sender)
+    VALUES ('delete', old.id, old.content, old.sender);
+  END;
   `,
 ];
 
