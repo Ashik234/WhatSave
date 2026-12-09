@@ -18,10 +18,10 @@ export function withAlpha(hex, alpha) {
   return hex;
 }
 
-function MessageText({ text, query = '', style, linkColor, highlightColor }) {
+function MessageText({ text, query = '', style, linkColor, highlightColor, numberOfLines }) {
   const segments = tokenizeMessage(text ?? '', query);
   return (
-    <Text style={style}>
+    <Text style={style} numberOfLines={numberOfLines}>
       {segments.map((s, i) => (
         <Text
           key={i}
