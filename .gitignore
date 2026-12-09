@@ -4,3 +4,6 @@ dist
 *.log
 .vercel
 
+
+# superpowers plan workspaces (scratch)
+.superpowers/
