@@ -1,5 +1,6 @@
 export { parseChat, parseChatText, PARSER_VERSION } from './parser.js';
 export { detectDateOrder } from './dateOrder.js';
+export { tokenizeMessage } from './tokenize.js';
 export {
   getColor,
   escapeHtml,
