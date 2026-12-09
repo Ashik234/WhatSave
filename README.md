@@ -78,6 +78,36 @@ Preview production build:
 npm run preview
 ```
 
+## Mobile App (Android)
+
+`apps/mobile` is a React Native (Expo SDK 58) port of the viewer. Chats are
+imported by sharing a WhatsApp export to the app, stored in SQLite on the
+phone, and never leave it. It shares the parser and themes with the web app
+through `packages/core`.
+
+It runs as an Expo **development build** (Expo Go can't receive shares):
+
+1. Build and install the dev client once (and again when native modules or
+   `app.json` plugins change):
+   ```bash
+   cd apps/mobile
+   npx eas-cli build --profile development --platform android
+   ```
+   Open the link it prints on the phone to install the APK.
+2. Start the dev server and scan the QR code with the dev client:
+   ```bash
+   npm run mobile:tunnel   # phone on any network
+   npm run mobile          # emulator / same Wi-Fi (press a for Android)
+   ```
+3. Run the tests (parser, database, search, import pipeline):
+   ```bash
+   npm test
+   ```
+
+Learning notes on how each web feature maps to native are in
+[`docs/mobile/notes/`](docs/mobile/notes/), and the device checklist is
+[`docs/mobile/phase-1-checklist.md`](docs/mobile/phase-1-checklist.md).
+
 ## Tech Stack
 
 - React 18
