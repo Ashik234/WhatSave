@@ -11,6 +11,7 @@
     "build": "npm run build -w apps/web",
     "preview": "npm run preview -w apps/web",
     "mobile": "npm run start -w apps/mobile",
+    "mobile:tunnel": "npm run start -w apps/mobile -- --tunnel",
     "mobile:android": "npm run android -w apps/mobile",
     "mobile:ios": "npm run ios -w apps/mobile"
   },
