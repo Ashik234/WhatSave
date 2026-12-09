@@ -15,6 +15,7 @@ import { nativeFs } from '../src/import/nativeFs.js';
 import { setPendingImport } from '../src/import/pendingImport.js';
 import { useTheme } from '../src/theme/ThemeProvider.js';
 import ChatRow from '../src/components/ChatRow.js';
+import { prepareSampleFiles } from '../src/sample/loadSample.js';
 
 const EMPTY_TEXT =
   'No chats yet. In WhatsApp, open a chat → ⋮ → More → Export chat, then share it to WhatSave.';
@@ -82,6 +83,16 @@ export default function Home() {
     router.push('/import');
   }, [router]);
 
+  // The bundled demo chat, imported through the same pipeline as a share.
+  const loadSample = useCallback(async () => {
+    try {
+      setPendingImport(await prepareSampleFiles());
+      router.push('/import');
+    } catch (err) {
+      Alert.alert('Could not load the sample chat', String(err?.message ?? err));
+    }
+  }, [router]);
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgSidebar }]}>
       <Stack.Screen
@@ -107,7 +118,12 @@ export default function Home() {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           chats === null ? null : (
-            <Text style={[styles.empty, { color: colors.textSecondary }]}>{EMPTY_TEXT}</Text>
+            <View style={styles.emptyBox}>
+              <Text style={[styles.empty, { color: colors.textSecondary }]}>{EMPTY_TEXT}</Text>
+              <Pressable onPress={loadSample} hitSlop={8}>
+                <Text style={[styles.sampleLink, { color: primary }]}>No export handy? Try a sample chat</Text>
+              </Pressable>
+            </View>
           )
         }
         ListFooterComponent={
@@ -116,7 +132,10 @@ export default function Home() {
               <Text style={[styles.devText, { color: colors.textSecondary }]}>
                 On disk: {folders ?? '?'} chat folder(s)
               </Text>
-              <Link href="/lab" style={[styles.devText, { color: primary }]}>Lab</Link>
+              <View style={styles.devLinks}>
+                <Text onPress={loadSample} style={[styles.devText, { color: primary }]}>Sample</Text>
+                <Link href="/lab" style={[styles.devText, { color: primary }]}>Lab</Link>
+              </View>
             </View>
           ) : null
         }
@@ -139,7 +158,10 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', gap: 20, marginRight: 4 },
   headerButton: { padding: 2 },
   listContent: { flexGrow: 1, paddingBottom: 96 },
-  empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', paddingHorizontal: 32, marginTop: 80 },
+  emptyBox: { alignItems: 'center', gap: 20, paddingHorizontal: 32, marginTop: 80 },
+  empty: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  sampleLink: { fontSize: 15, fontWeight: '600' },
+  devLinks: { flexDirection: 'row', gap: 20 },
   devFooter: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 20 },
   devText: { fontSize: 12 },
   fab: {
