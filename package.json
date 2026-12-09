@@ -13,7 +13,8 @@
     "mobile": "npm run start -w apps/mobile",
     "mobile:tunnel": "npm run start -w apps/mobile -- --tunnel",
     "mobile:android": "npm run android -w apps/mobile",
-    "mobile:ios": "npm run ios -w apps/mobile"
+    "mobile:ios": "npm run ios -w apps/mobile",
+    "test": "npm test -w packages/core && npm test -w apps/mobile"
   },
   "engines": {
     "node": ">=18.0.0"

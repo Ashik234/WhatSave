@@ -1,4 +1,9 @@
 import JSZip from 'jszip';
+import { detectDateOrder } from './dateOrder.js';
+
+// Bump when parsing output changes in a way stored data should be redone for.
+// 2: one date order per file (detectDateOrder), leading BOM stripped.
+export const PARSER_VERSION = 2;
 
 const COLORS = ['#e542a3', '#1f7aec', '#d44638', '#2ecc71', '#f39c12', '#9b59b6', '#3498db', '#1abc9c'];
 const colorMap = {};
@@ -143,11 +148,15 @@ function readFile(file) {
  * No FileReader / Blob / DOM, so it runs on web, React Native and Node.
  * parseChat() above is the web wrapper that reads a File / ZIP first.
  */
-export function parseChatText(text, myName = '', filename = 'Chat', mediaFiles = {}) {
-  return parseChatData(text, myName, filename, mediaFiles);
+export function parseChatText(text, myName = '', filename = 'Chat', mediaFiles = {}, options = {}) {
+  return parseChatData(text, myName, filename, mediaFiles, options);
 }
 
-function parseChatData(text, myName, filename, mediaFiles = {}) {
+function parseChatData(text, myName, filename, mediaFiles = {}, options = {}) {
+  // Some exports start with a byte-order mark, which would stop the first
+  // line from matching the message pattern.
+  text = String(text).replace(/^\uFEFF/, '');
+  const dateOrder = options.dateOrder || detectDateOrder(text);
   const messages = [];
   let messageOnlyCount = 0;
   let mediaCount = 0;
@@ -215,7 +224,7 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
       messageOnlyCount++;
 
       // Parse timestamp for filtering
-      const timestamp = parseMessageTimestamp(rawTime);
+      const timestamp = parseMessageTimestamp(rawTime, dateOrder);
 
       // Check if message has media
       const hasMedia = /\[Media omitted\]/i.test(content) || 
@@ -259,11 +268,12 @@ function parseChatData(text, myName, filename, mediaFiles = {}) {
       media: mediaCount,
       senders: senderStats
     },
-    chatName: cleanName
+    chatName: cleanName,
+    dateOrder
   };
 }
 
-function parseMessageTimestamp(rawTime) {
+function parseMessageTimestamp(rawTime, dateOrder) {
   // Parse date and time from WhatsApp format
   const dateMatch = rawTime.match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})/);
   const timeMatch = rawTime.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s?([APap][Mm]))?/);
@@ -273,26 +283,19 @@ function parseMessageTimestamp(rawTime) {
   let [, part1, part2, part3] = dateMatch;
   let [, hours, minutes, seconds, meridiem] = timeMatch;
 
-  // Determine date format (assume DMY for most locales, MDY for US)
+  // One order for the whole file (see detectDateOrder) instead of guessing
+  // per line, which mixed up ambiguous dates like 3/4/24 in month-first exports.
   let day, month, year;
-  
-  if (part1.length === 4) {
-    // YMD format
+
+  if (dateOrder === 'YMD' || part1.length === 4) {
     year = parseInt(part1);
     month = parseInt(part2);
     day = parseInt(part3);
-  } else if (parseInt(part1) > 12) {
-    // DMY format (day > 12)
-    day = parseInt(part1);
-    month = parseInt(part2);
-    year = parseInt(part3);
-  } else if (parseInt(part2) > 12) {
-    // MDY format (month > 12 impossible, so this is day)
+  } else if (dateOrder === 'MDY') {
     month = parseInt(part1);
     day = parseInt(part2);
     year = parseInt(part3);
   } else {
-    // Ambiguous, assume DMY (most common)
     day = parseInt(part1);
     month = parseInt(part2);
     year = parseInt(part3);

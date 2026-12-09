@@ -11,5 +11,8 @@
     "./themeConfig": "./src/themeConfig.js",
     "./bubbleStyles": "./src/bubbleStyles.js",
     "./fontFamilies": "./src/fontFamilies.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
   }
 }

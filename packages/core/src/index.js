@@ -1,4 +1,5 @@
-export { parseChat, parseChatText } from './parser.js';
+export { parseChat, parseChatText, PARSER_VERSION } from './parser.js';
+export { detectDateOrder } from './dateOrder.js';
 export {
   getColor,
   escapeHtml,
