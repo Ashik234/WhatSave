@@ -1,14 +1,18 @@
 // Each exercise lives in ./exercises. Switch the import to view another one.
 //
-// SafeAreaProvider (from Exercise 4 on) must wrap the whole app once so
-// SafeAreaView / useSafeAreaInsets can read the notch / nav-bar sizes.
+// Root wrappers (added as exercises needed them):
+// - GestureHandlerRootView (Ex 10): required once at the root for gestures.
+// - SafeAreaProvider (Ex 4): lets SafeAreaView / useSafeAreaInsets read insets.
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Exercise from './exercises/Ex09ZipMedia';
+import Exercise from './exercises/Ex10Polish';
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <Exercise />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <Exercise />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
