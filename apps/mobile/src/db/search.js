@@ -10,6 +10,10 @@
 //   3+ chars          -> FTS MATCH, all chats or one chat
 //   2 chars + chatId  -> plain LIKE scan, inside one chat only (cheap enough)
 //   anything else     -> no results
+// Phase 2 adds filters (sender, dates, media, links) on top; see
+// buildSearchQuery below.
+
+import { EMPTY_FILTERS, hasFilters } from '../search/filters.js';
 
 // FTS5 has its own query language (AND, OR, NOT, *, quotes, parentheses...).
 // User text must never be read as that language: wrap it in a phrase
@@ -41,33 +45,63 @@ function toResult(r) {
   };
 }
 
-export async function searchMessages(db, query, { chatId = null, limit = 200 } = {}) {
+// Builds the SQL for a search, or returns null when there is nothing to run.
+// Pure (no db), so every filter combination is tested in Node.
+//
+// The SQL is assembled ONLY from the fixed fragments written below. Every
+// value the user controls (the text, the sender name, the dates) travels as a
+// `?` parameter, so it is data and can never change the shape of the query.
+// See docs/mobile/notes/11-filters-as-sql.md.
+//
+// Text part:
+//   3+ chars                  -> FTS MATCH (trigram index)
+//   exactly 2 chars + chatId  -> LIKE scan inside that chat
+//   empty + any filter set    -> no text clause: the filters alone decide
+//   anything else             -> null (too short to search on)
+// Then one AND clause per active filter.
+export function buildSearchQuery(query, { chatId = null, filters = EMPTY_FILTERS, limit = 200 } = {}) {
   const q = String(query ?? '').trim();
   // Count characters, not UTF-16 units, so an emoji counts as one.
   const length = [...q].length;
+  const f = { ...EMPTY_FILTERS, ...filters };
 
-  let sql;
-  let params;
+  let from = SELECT;
+  const where = [];
+  const params = [];
   if (length >= 3) {
-    sql = `${SELECT}
-      JOIN messages_fts f ON f.rowid = m.id
-      WHERE messages_fts MATCH ? AND m.kind = 'msg' AND c.status = 'ready'`;
-    params = [ftsPhrase(q)];
+    from += ' JOIN messages_fts f ON f.rowid = m.id';
+    where.push('messages_fts MATCH ?');
+    params.push(ftsPhrase(q));
   } else if (length === 2 && chatId != null) {
-    sql = `${SELECT}
-      WHERE m.content LIKE ? ESCAPE '\\' AND m.kind = 'msg' AND c.status = 'ready'`;
-    params = [likePattern(q)];
+    where.push("m.content LIKE ? ESCAPE '\\'");
+    params.push(likePattern(q));
+  } else if (length === 0 && hasFilters(f)) {
+    // Filters only: no text clause.
   } else {
-    return [];
+    return null;
   }
 
-  if (chatId != null) {
-    sql += ' AND m.chat_id = ?';
-    params.push(chatId);
-  }
-  sql += ' ORDER BY m.ts DESC, m.id DESC LIMIT ?';
+  // Order matters only for readability: each clause narrows the rows.
+  // ts clauses use the (chat_id, ts) index added in schema v2.
+  if (chatId != null) { where.push('m.chat_id = ?'); params.push(chatId); }
+  if (f.sender) { where.push('m.sender = ?'); params.push(f.sender); }
+  if (f.from != null) { where.push('m.ts >= ?'); params.push(f.from); }
+  if (f.to != null) { where.push('m.ts <= ?'); params.push(f.to); }
+  if (f.media === true) where.push('m.has_media = 1');
+  if (f.links === true) where.push('m.has_link = 1');
+  where.push("m.kind = 'msg'", "c.status = 'ready'");
+
+  const sql = `${from}
+    WHERE ${where.join(' AND ')}
+    ORDER BY m.ts DESC, m.id DESC LIMIT ?`;
   params.push(limit);
+  return { sql, params };
+}
 
-  const rows = await db.getAllAsync(sql, params);
+// The phase 1 call shape still works: filters default to none.
+export async function searchMessages(db, query, { chatId = null, filters = EMPTY_FILTERS, limit = 200 } = {}) {
+  const built = buildSearchQuery(query, { chatId, filters, limit });
+  if (!built) return [];
+  const rows = await db.getAllAsync(built.sql, built.params);
   return rows.map(toResult);
 }
