@@ -9,7 +9,7 @@
 // FlatList wants (index 0 sits at the bottom of the screen).
 
 const ROW_COLUMNS = `id, seq, kind, sender, content, time_label, ts, media_path,
-  media_type, has_link`;
+  media_type, has_link, has_media`;
 
 function toRow(r) {
   return {
@@ -23,6 +23,7 @@ function toRow(r) {
     mediaPath: r.media_path,
     mediaType: r.media_type,
     hasLink: r.has_link === 1,
+    hasMedia: r.has_media === 1,
   };
 }
 
@@ -33,7 +34,7 @@ export function toMessageRow(msg, seq, chatDir) {
   if (msg.type === 'date') {
     return {
       seq, kind: 'date', sender: null, content: msg.content, timeLabel: null,
-      ts: null, mediaPath: null, mediaType: null, hasLink: false,
+      ts: null, mediaPath: null, mediaType: null, hasLink: false, hasMedia: false,
     };
   }
   const url = msg.mediaFile && msg.mediaFile.url;
@@ -49,28 +50,32 @@ export function toMessageRow(msg, seq, chatDir) {
     mediaPath,
     mediaType: mediaPath ? (msg.mediaType ?? null) : null,
     hasLink: Array.isArray(msg.links) && msg.links.length > 0,
+    // Core sets hasMedia for "[Media omitted]" and attachments whose file is
+    // missing from the export too, so "Media only" finds those as well.
+    hasMedia: Boolean(msg.hasMedia) || mediaPath != null,
   };
 }
 
 // Writes rows in batches: one INSERT with many VALUES groups per batch, all
 // inside one transaction. One transaction is the big win (one disk sync
 // instead of one per row); batching keeps each statement under SQLite's
-// bound-parameter limit (500 rows x 10 columns = 5000 < 32766).
+// bound-parameter limit (500 rows x 11 columns = 5500 < 32766).
 export async function insertMessages(db, chatId, rows, { batchSize = 500, onProgress } = {}) {
   const total = rows.length;
   let done = 0;
   await db.withTransactionAsync(async () => {
     for (let start = 0; start < total; start += batchSize) {
       const batch = rows.slice(start, start + batchSize);
-      const placeholders = batch.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
+      const placeholders = batch.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
       const params = [];
       for (const r of batch) {
         params.push(chatId, r.seq, r.kind, r.sender, r.content, r.timeLabel, r.ts,
-          r.mediaPath, r.mediaType, r.hasLink ? 1 : 0); // 10 values, one per column
+          r.mediaPath, r.mediaType, r.hasLink ? 1 : 0,
+          r.hasMedia ? 1 : 0); // 11 values, one per column
       }
       await db.runAsync(
         `INSERT INTO messages (chat_id, seq, kind, sender, content, time_label, ts,
-           media_path, media_type, has_link) VALUES ${placeholders}`,
+           media_path, media_type, has_link, has_media) VALUES ${placeholders}`,
         params
       );
       done += batch.length;

@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openTestDb } from './helpers/nodeDb.mjs';
+import { initDb, migrateTo, SCHEMA_VERSION } from '../src/db/schema.js';
+import * as chats from '../src/db/chats.js';
+import { toMessageRow } from '../src/db/messages.js';
+import { searchMessages } from '../src/db/search.js';
+
+const columns = async (db, table) =>
+  (await db.getAllAsync(`PRAGMA table_info(${table})`)).map((c) => c.name);
+const indexes = async (db, table) =>
+  (await db.getAllAsync(`PRAGMA index_list(${table})`)).map((i) => i.name);
+
+test('fresh DB is at v2 with has_media and the (chat_id, ts) index', async () => {
+  const db = openTestDb();
+  await initDb(db);
+  assert.equal(SCHEMA_VERSION, 2);
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 2);
+  assert.ok((await columns(db, 'messages')).includes('has_media'));
+  assert.ok((await indexes(db, 'messages')).includes('messages_chat_ts'));
+});
+
+// A phone that ran phase 1 has a v1 file with real chats in it. Build that
+// state, then open it the way the app does (initDb) and check the upgrade.
+test('v1 -> v2 upgrade backfills has_media and keeps search and deletes working', async () => {
+  const db = openTestDb();
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await migrateTo(db, 1);
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 1);
+
+  const chatId = await chats.createChat(db, { sourceFilename: 'Old.txt' });
+  // v1 has no has_media column, so these rows use v1's column list.
+  const v1Rows = [
+    [0, 'msg', 'A', 'IMG-1.jpg (file attached)', 'IMG-1.jpg'],
+    [1, 'msg', 'A', '[Media omitted]', null],
+    [2, 'msg', 'B', 'IMG-2.jpg (file attached)', null],
+    [3, 'msg', 'B', 'hello', null],
+    [4, 'date', null, '12/05/2024', null],
+  ];
+  for (const [seq, kind, sender, content, mediaPath] of v1Rows) {
+    await db.runAsync(
+      `INSERT INTO messages (chat_id, seq, kind, sender, content, time_label, ts, media_path, media_type, has_link)
+       VALUES (?, ?, ?, ?, ?, '10:00', ?, ?, ?, 0)`,
+      [chatId, seq, kind, sender, content, kind === 'msg' ? 1000 + seq : null, mediaPath, mediaPath ? 'image' : null]
+    );
+  }
+  await chats.finishChat(db, chatId, {
+    name: 'Old', chatDir: null, dateOrder: 'DMY', parserVersion: 2,
+    messageCount: 4, mediaCount: 1, firstTs: 1000, lastTs: 1003, lastPreview: 'hello',
+  });
+
+  await initDb(db);
+
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 2);
+  const flags = await db.getAllAsync('SELECT has_media FROM messages WHERE chat_id = ? ORDER BY seq', [chatId]);
+  assert.deepEqual(flags.map((r) => r.has_media), [1, 1, 1, 0, 0]);
+  assert.deepEqual((await searchMessages(db, 'hello')).map((r) => r.content), ['hello']);
+
+  await chats.deleteChat(db, chatId);
+  assert.equal((await db.getFirstAsync('SELECT COUNT(*) AS n FROM messages')).n, 0);
+});
+
+test('toMessageRow keeps the parser hasMedia flag when the file is not in the export', () => {
+  const row = toMessageRow(
+    { type: 'msg', sender: 'A', content: '[Media omitted]', time: '10:00', timestamp: 5, hasMedia: true },
+    3, 'file:///chats/1'
+  );
+  assert.equal(row.hasMedia, true);
+  assert.equal(row.mediaPath, null);
+});
+
+test('toMessageRow sets hasMedia when the file is in the export', () => {
+  const row = toMessageRow(
+    { type: 'msg', sender: 'A', content: 'IMG-1.jpg (file attached)', time: '10:00', timestamp: 5,
+      mediaFile: { url: 'file:///chats/1/IMG-1.jpg' }, mediaType: 'image' },
+    3, 'file:///chats/1'
+  );
+  assert.equal(row.hasMedia, true);
+  assert.equal(row.mediaPath, 'IMG-1.jpg');
+});

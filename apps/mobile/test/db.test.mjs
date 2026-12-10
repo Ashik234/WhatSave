@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openTestDb } from './helpers/nodeDb.mjs';
-import { initDb } from '../src/db/schema.js';
+import { initDb, SCHEMA_VERSION } from '../src/db/schema.js';
 import * as chats from '../src/db/chats.js';
 import * as messages from '../src/db/messages.js';
 
@@ -11,7 +11,7 @@ const rows = (n) => Array.from({ length: n }, (_, i) =>
 
 test('initDb sets user_version and is idempotent', async () => {
   const db = await fresh(); await initDb(db);
-  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 1);
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, SCHEMA_VERSION);
 });
 test('listChats hides importing chats, orders by last activity', async () => {
   const db = await fresh();
@@ -63,7 +63,7 @@ test('toMessageRow maps parser output', () => {
     4, 'file:///docs/chats/7');
   assert.equal(row.mediaPath, 'media/IMG-1.jpg'); assert.equal(row.kind, 'msg'); assert.equal(row.hasLink, false);
   assert.deepEqual(messages.toMessageRow({ type: 'date', content: '12/05/2024', id: 'sys-0' }, 0, 'x'),
-    { seq: 0, kind: 'date', sender: null, content: '12/05/2024', timeLabel: null, ts: null, mediaPath: null, mediaType: null, hasLink: false });
+    { seq: 0, kind: 'date', sender: null, content: '12/05/2024', timeLabel: null, ts: null, mediaPath: null, mediaType: null, hasLink: false, hasMedia: false });
 });
 test('getSenderStats and setMyName', async () => {
   const db = await fresh(); const id = await chats.createChat(db, { sourceFilename: 'a' });
@@ -71,4 +71,11 @@ test('getSenderStats and setMyName', async () => {
   assert.deepEqual(await chats.getSenderStats(db, id), [{ sender: 'B', count: 2 }, { sender: 'A', count: 1 }]);
   await chats.setMyName(db, id, 'A');
   assert.equal((await chats.getChat(db, id)).myName, 'A');
+});
+test('insertMessages stores hasMedia and paging returns it', async () => {
+  const db = await fresh(); const id = await chats.createChat(db, { sourceFilename: 'a' });
+  const [plain, media] = rows(2);
+  await messages.insertMessages(db, id, [plain, { ...media, hasMedia: true }]);
+  const page = await messages.getLatestPage(db, id, 10);
+  assert.deepEqual(page.map((r) => [r.seq, r.hasMedia]), [[1, true], [0, false]]);
 });

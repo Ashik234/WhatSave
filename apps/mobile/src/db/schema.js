@@ -13,7 +13,7 @@
 // No expo or react-native imports here, so the same code runs in Node tests.
 
 export const DB_NAME = 'whatsave.db';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 // Each entry upgrades the schema from version (index) to (index + 1).
 // Never edit a step that has shipped to a phone; add a new one instead.
@@ -75,16 +75,43 @@ const MIGRATIONS = [
     VALUES ('delete', old.id, old.content, old.sender);
   END;
   `,
+
+  // v1 -> v2 (phase 2, filters). See docs/mobile/notes/11-filters-as-sql.md.
+  // has_media is not the same as media_path: media_path is only set when the
+  // file is in the export, but "Media only" should also find
+  // "[Media omitted]" messages, like the web does (core's msg.hasMedia).
+  // New imports store core's flag. Rows imported before v2 get it from the
+  // UPDATE below, which is core's rule minus one case: core also counts a
+  // message whose text ends in a file extension ("IMG-1.jpg"). That case
+  // needs a regex, which SQLite does not have, so old rows miss it.
+  // ALTER TABLE ... ADD COLUMN is cheap in SQLite: it edits the table
+  // definition and does not rewrite existing rows.
+  `
+  ALTER TABLE messages ADD COLUMN has_media INTEGER NOT NULL DEFAULT 0;
+  UPDATE messages SET has_media = 1
+   WHERE kind = 'msg' AND (media_path IS NOT NULL
+      OR content LIKE '%[Media omitted]%' OR content LIKE '%(file attached)%');
+  -- Date filters and jump to date look up "first message at or after this
+  -- time in this chat": a range scan on this index instead of a full scan.
+  CREATE INDEX messages_chat_ts ON messages(chat_id, ts);
+  `,
 ];
 
 export async function initDb(db) {
   // Connection settings: every open, before anything else.
   await db.execAsync('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
+  await migrateTo(db, SCHEMA_VERSION);
+}
 
+// Runs the migration steps between the file's current version and `target`.
+// initDb always passes SCHEMA_VERSION. Tests pass a lower number to build an
+// old database (the state a phone is in before an update), then call initDb
+// to check the upgrade.
+export async function migrateTo(db, target) {
   const row = await db.getFirstAsync('PRAGMA user_version');
   let version = row ? row.user_version : 0;
 
-  while (version < SCHEMA_VERSION) {
+  while (version < target) {
     const step = MIGRATIONS[version];
     // One transaction per step: a crash mid-migration leaves the old version.
     // PRAGMA user_version cannot take a bound parameter, so the number is
