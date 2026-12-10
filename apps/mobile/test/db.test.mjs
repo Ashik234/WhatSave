@@ -72,6 +72,17 @@ test('getSenderStats and setMyName', async () => {
   await chats.setMyName(db, id, 'A');
   assert.equal((await chats.getChat(db, id)).myName, 'A');
 });
+test('getTsRange spans ready chats only; nulls when there are none', async () => {
+  const db = await fresh();
+  assert.deepEqual(await chats.getTsRange(db), { minTs: null, maxTs: null });
+  const a = await chats.createChat(db, { sourceFilename: 'a' });
+  const b = await chats.createChat(db, { sourceFilename: 'b' });
+  const c = await chats.createChat(db, { sourceFilename: 'c' });
+  await db.runAsync('UPDATE chats SET first_ts = 1, last_ts = 9999 WHERE id = ?', [c]); // still importing
+  await chats.finishChat(db, a, { name: 'A', chatDir: 'd/a', dateOrder: 'DMY', parserVersion: 2, messageCount: 1, mediaCount: 0, firstTs: 100, lastTs: 300, lastPreview: '' });
+  await chats.finishChat(db, b, { name: 'B', chatDir: 'd/b', dateOrder: 'DMY', parserVersion: 2, messageCount: 1, mediaCount: 0, firstTs: 50, lastTs: 200, lastPreview: '' });
+  assert.deepEqual(await chats.getTsRange(db), { minTs: 50, maxTs: 300 });
+});
 test('insertMessages stores hasMedia and paging returns it', async () => {
   const db = await fresh(); const id = await chats.createChat(db, { sourceFilename: 'a' });
   const [plain, media] = rows(2);

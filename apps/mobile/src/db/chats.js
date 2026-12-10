@@ -78,6 +78,16 @@ export async function getChat(db, id) {
   return r ? toChat(r) : null;
 }
 
+// The earliest and latest message time over all ready chats: the limits of
+// the From/To date pickers in global search. Aggregates over zero rows give
+// one row of NULLs, which becomes { minTs: null, maxTs: null }.
+export async function getTsRange(db) {
+  const r = await db.getFirstAsync(
+    "SELECT MIN(first_ts) AS min_ts, MAX(last_ts) AS max_ts FROM chats WHERE status = 'ready'"
+  );
+  return { minTs: r?.min_ts ?? null, maxTs: r?.max_ts ?? null };
+}
+
 export async function getSenderStats(db, chatId) {
   const rows = await db.getAllAsync(
     `SELECT sender, COUNT(*) AS count FROM messages
