@@ -13,7 +13,7 @@
 // No expo or react-native imports here, so the same code runs in Node tests.
 
 export const DB_NAME = 'whatsave.db';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 // Each entry upgrades the schema from version (index) to (index + 1).
 // Never edit a step that has shipped to a phone; add a new one instead.
@@ -94,6 +94,22 @@ const MIGRATIONS = [
   -- Date filters and jump to date look up "first message at or after this
   -- time in this chat": a range scan on this index instead of a full scan.
   CREATE INDEX messages_chat_ts ON messages(chat_id, ts);
+  `,
+
+  // v2 -> v3 (phase 2, bookmarks). See docs/mobile/notes/13-long-press-and-bookmarks.md.
+  // Keyed by (chat_id, seq), not messages.id: seq is the message's position
+  // in the export, so a bookmark still points at the same message if the
+  // chat's rows are ever rebuilt (re-parse), when every id would change.
+  // The PRIMARY KEY makes "one bookmark per message" a rule of the table,
+  // and doubles as the index for "this chat's bookmarks".
+  // ON DELETE CASCADE: deleting a chat deletes its bookmarks with it.
+  `
+  CREATE TABLE bookmarks (
+    chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    seq INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (chat_id, seq)
+  );
   `,
 ];
 

@@ -11,13 +11,27 @@ const columns = async (db, table) =>
 const indexes = async (db, table) =>
   (await db.getAllAsync(`PRAGMA index_list(${table})`)).map((i) => i.name);
 
-test('fresh DB is at v2 with has_media and the (chat_id, ts) index', async () => {
+test('fresh DB is at the latest version with every phase 2 table and column', async () => {
   const db = openTestDb();
   await initDb(db);
-  assert.equal(SCHEMA_VERSION, 2);
-  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 2);
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, SCHEMA_VERSION);
   assert.ok((await columns(db, 'messages')).includes('has_media'));
   assert.ok((await indexes(db, 'messages')).includes('messages_chat_ts'));
+  assert.deepEqual(await columns(db, 'bookmarks'), ['chat_id', 'seq', 'created_at']);
+});
+
+test('v2 -> v3 upgrade adds the bookmarks table and keeps existing chats', async () => {
+  const db = openTestDb();
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await migrateTo(db, 2);
+  assert.deepEqual(await columns(db, 'bookmarks'), []); // not there yet
+  const chatId = await chats.createChat(db, { sourceFilename: 'Old.txt' });
+
+  await initDb(db);
+
+  assert.ok((await db.getFirstAsync('PRAGMA user_version')).user_version >= 3);
+  assert.deepEqual(await columns(db, 'bookmarks'), ['chat_id', 'seq', 'created_at']);
+  assert.notEqual(await chats.getChat(db, chatId), null);
 });
 
 // A phone that ran phase 1 has a v1 file with real chats in it. Build that
@@ -51,7 +65,7 @@ test('v1 -> v2 upgrade backfills has_media and keeps search and deletes working'
 
   await initDb(db);
 
-  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 2);
+  assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, SCHEMA_VERSION);
   const flags = await db.getAllAsync('SELECT has_media FROM messages WHERE chat_id = ? ORDER BY seq', [chatId]);
   assert.deepEqual(flags.map((r) => r.has_media), [1, 1, 1, 0, 0]);
   assert.deepEqual((await searchMessages(db, 'hello')).map((r) => r.content), ['hello']);
