@@ -3,7 +3,7 @@
 Date: 2026-12-09 · Location: `apps/mobile` · Builds on:
 [the phase 0–1 design](2026-12-09-whatsave-mobile-app-design.md)
 
-Status: **approved** (decisions in section 8). Decisions marked *(Claude's call)*
+Status: **implemented** (branch `feat/mobile-phase-2`; decisions in section 8). Decisions marked *(Claude's call)*
 were accepted by the owner as written.
 
 ## 1. Intent

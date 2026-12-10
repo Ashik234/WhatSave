@@ -104,9 +104,14 @@ It runs as an Expo **development build** (Expo Go can't receive shares):
    npm test
    ```
 
+Phase 2 brings it to parity with the web app: search filters (sender,
+dates, media, links), jump to date, bookmarks, chat stats, a media gallery
+with a swipe viewer, a links list, and saved searches with search history.
+
 Learning notes on how each web feature maps to native are in
-[`docs/mobile/notes/`](docs/mobile/notes/), and the device checklist is
-[`docs/mobile/phase-1-checklist.md`](docs/mobile/phase-1-checklist.md).
+[`docs/mobile/notes/`](docs/mobile/notes/), and the device checklists are
+[`docs/mobile/phase-1-checklist.md`](docs/mobile/phase-1-checklist.md) and
+[`docs/mobile/phase-2-checklist.md`](docs/mobile/phase-2-checklist.md).
 
 ## Tech Stack
 

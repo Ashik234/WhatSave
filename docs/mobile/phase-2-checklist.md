@@ -4,6 +4,22 @@ Run on the phone with the **phase 2 development build** installed
 (datetimepicker + expo-clipboard) and `npm run mobile:tunnel` running.
 Tick each line; anything that fails goes back to the task that owns it.
 
+## Upgrade (run first)
+
+A phone that ran phase 1 has a schema v1 database with real chats in it.
+Opening it with this build runs the v2, v3 and v4 migrations once.
+Install over it (**don't** clear the app's storage or uninstall):
+
+- [ ] The app opens; every phase 1 chat is still in the list, same names
+      and previews.
+- [ ] An old chat opens and scrolls; its photos still show.
+- [ ] Search (all chats and inside an old chat) still finds old messages.
+- [ ] Inside an old chat: empty box + **Media only** finds its media,
+      including `[Media omitted]` (the v2 backfill).
+- [ ] Bookmark a message in an old chat; Chat info shows Bookmarked 1,
+      Links, Stats and Media open.
+- [ ] Delete an old chat: it goes away with no error, and the rest stay.
+
 ## Filters (Tasks 2–4)
 
 In-chat search (open a chat → search):
