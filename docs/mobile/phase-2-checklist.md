@@ -61,3 +61,15 @@ Global search (chat list → search):
       icon is gone.
 - [ ] A bookmark in chat A never shows in chat B.
 - [ ] Delete a chat with bookmarks → re-import it: no bookmarks.
+
+## Stats (Task 8)
+
+- [ ] Chat info → **In this chat → Stats** opens the stats screen.
+- [ ] Messages and Media tiles match Chat info's Messages / Media files
+      counts (Media can be higher: it also counts "[Media omitted]").
+- [ ] "Who talks most": one bar per person, colours like the bubbles; the %
+      add up to about 100.
+- [ ] "Per month" shows every month from first to last, quiet months as
+      empty columns; a long chat scrolls sideways.
+- [ ] "Busiest day" sentence names a day and hour that look right for the chat.
+- [ ] The largest chat's stats open in under a second.

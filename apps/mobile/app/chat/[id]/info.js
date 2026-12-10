@@ -108,9 +108,10 @@ export default function ChatInfo() {
       {row('Date format', DATE_ORDER[chat.dateOrder] ?? chat.dateOrder ?? '—')}
       {row('Imported', formatDate(chat.importedAt))}
 
-      {/* Media, Links and Stats rows are added in phase 2 steps 4-6. */}
+      {/* Media and Links rows are added in phase 2 steps 5-6. */}
       <Text style={[styles.section, { color: primary }]}>In this chat</Text>
       {hubRow('bookmark-outline', 'Bookmarked messages', 'bookmarks', bookmarkCount)}
+      {hubRow('stats-chart-outline', 'Stats', 'stats')}
 
       <Text style={[styles.section, { color: primary }]}>Who are you?</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
