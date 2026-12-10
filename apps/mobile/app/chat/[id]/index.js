@@ -1,16 +1,22 @@
 // "/chat/:id" — one chat, WhatsApp style.
 // Optional params: ?seq=<n> opens at that message (from search) and tints it
 // for 2 s; ?q=<text> highlights matches.
+// Jump to date (calendar button) reuses the same path: it sets ?seq to the
+// day's date row, ?at=top so the date pill lands at the top of the screen,
+// and ?jump=<nonce> so picking the same day twice still scrolls again.
 //
 // The list is an INVERTED FlatList: it's drawn bottom-up, so it opens at the
 // newest message without scrolling, and "load more" at its end means older
 // messages, exactly like a messaging app. See note 08.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { getChat, getSenderStats } from '../../../src/db/chats.js';
+import { findSeqForDay } from '../../../src/db/jump.js';
+import { dayStart } from '../../../src/search/filters.js';
 import { useMessagePages } from '../../../src/chat/useMessagePages.js';
 import { isMine } from '../../../src/chat/isMine.js';
 import { useTheme } from '../../../src/theme/ThemeProvider.js';
@@ -22,11 +28,28 @@ import { createVisibilityStore, VisibilityContext } from '../../../src/chat/visi
 const TINT_MS = 2000;
 const VIEWABILITY = { itemVisiblePercentThreshold: 20 };
 
+// "3 May", or "3 May 2023" when it isn't the same year as `other`.
+const shortDay = (ts, other) => {
+  const d = new Date(ts);
+  const sameYear = other != null && new Date(other).getFullYear() === d.getFullYear();
+  return d.toLocaleDateString([], sameYear
+    ? { day: 'numeric', month: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+// In an inverted FlatList, scrollToIndex's viewPosition is measured in the
+// flipped list: 0 puts the row at the BOTTOM of the screen and 1 at the TOP
+// (the opposite of a normal list). 0.5 is the middle either way.
+// (Plan: confirm 'top' = 1 on the device.)
+const VIEW_POSITION = { center: 0.5, top: 1 };
+
 export default function ChatScreen() {
   const params = useLocalSearchParams();
   const chatId = Number(params.id);
   const focusSeq = params.seq != null && params.seq !== '' ? Number(params.seq) : null;
   const query = typeof params.q === 'string' ? params.q : '';
+  const at = params.at === 'top' ? 'top' : 'center';
+  const jumpKey = typeof params.jump === 'string' ? params.jump : '';
 
   const db = useSQLiteContext();
   const router = useRouter();
@@ -48,8 +71,8 @@ export default function ChatScreen() {
     return () => { alive = false; };
   }, [db, chatId]));
 
-  const { items, loadOlder, loadNewer, hasNewer, loading, focusIndex } =
-    useMessagePages({ db, chatId, focusSeq });
+  const { items, loadOlder, loadNewer, hasNewer, loading, focusIndex, focusPosition } =
+    useMessagePages({ db, chatId, focusSeq, focusPosition: at });
 
   // Stable style objects, so memo()'d bubbles don't re-render for nothing.
   const shapes = useMemo(() => ({ me: bubbleShape(true), other: bubbleShape(false) }), [bubbleShape]);
@@ -65,20 +88,27 @@ export default function ChatScreen() {
     visibility.setVisible(viewableItems.map((v) => v.item.id));
   }).current;
 
-  // Opened at a search hit: scroll there once the first page is in.
+  // Opened at a search hit, or jumped to a date: scroll there once the page
+  // is in. Remembers WHICH target it last scrolled to (seq + jump nonce), so
+  // each new jump scrolls once, and re-renders don't scroll again.
   const listRef = useRef(null);
-  const scrolled = useRef(false);
+  const lastScrolled = useRef(null);
   const retries = useRef(0);
+  const viewPosition = VIEW_POSITION[focusPosition] ?? 0.5;
+  const viewPositionRef = useRef(viewPosition);
+  viewPositionRef.current = viewPosition;
   useEffect(() => {
-    if (loading || focusIndex == null || scrolled.current) return;
-    scrolled.current = true;
+    const target = `${focusSeq}|${jumpKey}`;
+    if (loading || focusIndex == null || lastScrolled.current === target) return;
+    lastScrolled.current = target;
+    retries.current = 0;
     requestAnimationFrame(() => {
-      listRef.current?.scrollToIndex({ index: focusIndex, viewPosition: 0.5, animated: false });
+      listRef.current?.scrollToIndex({ index: focusIndex, viewPosition, animated: false });
     });
-    setTintSeq(focusSeq);
+    setTintSeq(focusSeq); // only message rows show a tint; a date row target shows none
     const t = setTimeout(() => setTintSeq(null), TINT_MS);
     return () => clearTimeout(t);
-  }, [loading, focusIndex, focusSeq]);
+  }, [loading, focusIndex, focusSeq, jumpKey, viewPosition]);
 
   // FlatList only knows the size of rows it has drawn. If the target isn't
   // drawn yet, jump to an estimate first, then try again (at most 5 times).
@@ -86,10 +116,36 @@ export default function ChatScreen() {
     listRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
     if (retries.current++ < 5) {
       setTimeout(() => {
-        listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: false });
+        listRef.current?.scrollToIndex({ index, viewPosition: viewPositionRef.current, animated: false });
       }, 100);
     }
   }, []);
+
+  // Jump to date: Android's date dialog, limited to the chat's first..last day.
+  const pickDay = useCallback(() => {
+    if (!chat) return;
+    DateTimePickerAndroid.open({
+      mode: 'date',
+      value: new Date(chat.lastTs ?? Date.now()),
+      minimumDate: chat.firstTs != null ? new Date(chat.firstTs) : undefined,
+      maximumDate: chat.lastTs != null ? new Date(chat.lastTs) : undefined,
+      onValueChange: async (_event, date) => {
+        const picked = dayStart(date);
+        const found = await findSeqForDay(db, chatId, picked);
+        if (!found) {
+          ToastAndroid.show('This chat has no dated messages', ToastAndroid.SHORT);
+          return;
+        }
+        if (!found.exact) {
+          ToastAndroid.show(
+            `No messages on ${shortDay(picked, found.ts)} — showing ${shortDay(found.ts, picked)}`,
+            ToastAndroid.SHORT
+          );
+        }
+        router.setParams({ seq: String(found.seq), at: 'top', jump: String(Date.now()) });
+      },
+    });
+  }, [chat, db, chatId, router]);
 
   const renderItem = useCallback(({ item, index }) => {
     if (item.kind === 'date') {
@@ -131,6 +187,9 @@ export default function ChatScreen() {
           title: chat?.name ?? '',
           headerRight: () => (
             <View style={styles.headerRight}>
+              <Pressable hitSlop={10} accessibilityLabel="Jump to date" onPress={pickDay}>
+                <Ionicons name="calendar-outline" size={22} color={colors.textPrimary} />
+              </Pressable>
               <Pressable hitSlop={10} accessibilityLabel="Search in chat"
                 onPress={() => router.push({ pathname: '/search', params: { chatId: String(chatId) } })}>
                 <Ionicons name="search" size={22} color={colors.textPrimary} />

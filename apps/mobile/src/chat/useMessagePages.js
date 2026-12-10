@@ -8,17 +8,22 @@
 // Normally the chat opens at the newest message (getLatestPage) and only
 // older pages exist. Opened at a search hit (focusSeq), it starts from a
 // window around that message, so both directions can load.
+//
+// focusPosition says where the screen should put that message: 'center'
+// (search hits) or 'top' (jump to date: the date pill at the top). It is
+// returned together with focusIndex, so both always belong to the same load.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getLatestPage, getNewerPage, getOlderPage, getWindowAround } from '../db/messages.js';
 
 const WINDOW_HALF = 100;
 
-export function useMessagePages({ db, chatId, focusSeq = null, pageSize = 200 }) {
+export function useMessagePages({ db, chatId, focusSeq = null, focusPosition = 'center', pageSize = 200 }) {
   const [items, setItems] = useState([]);
   const [hasOlder, setHasOlder] = useState(false);
   const [hasNewer, setHasNewer] = useState(false);
   const [loading, setLoading] = useState(true);
   const [focusIndex, setFocusIndex] = useState(null);
+  const [loadedPosition, setLoadedPosition] = useState(focusPosition);
 
   // The load functions read these refs instead of state, so they always see
   // the latest values without being re-created on every page (FlatList holds
@@ -45,10 +50,11 @@ export function useMessagePages({ db, chatId, focusSeq = null, pageSize = 200 })
       setHasOlder(older);
       setHasNewer(newer);
       setFocusIndex(focusSeq != null ? Math.max(0, rows.findIndex((r) => r.seq === focusSeq)) : null);
+      setLoadedPosition(focusPosition);
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, [db, chatId, focusSeq, pageSize]);
+  }, [db, chatId, focusSeq, focusPosition, pageSize]);
 
   const loadOlder = useCallback(async () => {
     const current = itemsRef.current;
@@ -79,5 +85,5 @@ export function useMessagePages({ db, chatId, focusSeq = null, pageSize = 200 })
     }
   }, [db, chatId, pageSize]);
 
-  return { items, loadOlder, loadNewer, hasOlder, hasNewer, loading, focusIndex };
+  return { items, loadOlder, loadNewer, hasOlder, hasNewer, loading, focusIndex, focusPosition: loadedPosition };
 }
