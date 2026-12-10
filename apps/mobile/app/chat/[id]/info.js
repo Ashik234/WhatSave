@@ -13,6 +13,8 @@ import { getColor } from '@whatsave/core';
 import { deleteChat, getChat, getSenderStats, setMyName } from '../../../src/db/chats.js';
 import { countBookmarks } from '../../../src/db/bookmarks.js';
 import { countMedia } from '../../../src/db/media.js';
+import { listLinkMessages } from '../../../src/db/links.js';
+import { extractLinks } from '../../../src/chat/links.js';
 import { nativeFs } from '../../../src/import/nativeFs.js';
 import { isMine } from '../../../src/chat/isMine.js';
 import { useTheme } from '../../../src/theme/ThemeProvider.js';
@@ -32,15 +34,20 @@ export default function ChatInfo() {
   const [senders, setSenders] = useState([]);
   const [bookmarkCount, setBookmarkCount] = useState(0);
   const [mediaTotal, setMediaTotal] = useState(0);
+  const [linkCount, setLinkCount] = useState(0);
 
   const load = useCallback(async () => {
-    const [c, stats, marks, media] = await Promise.all([
+    const [c, stats, marks, media, linkRows] = await Promise.all([
       getChat(db, chatId), getSenderStats(db, chatId), countBookmarks(db, chatId), countMedia(db, chatId),
+      listLinkMessages(db, chatId),
     ]);
     setChat(c);
     setSenders(stats);
     setBookmarkCount(marks);
     setMediaTotal(media.photos + media.videos + media.docs);
+    // Count links, not link messages, so the number matches the Links list
+    // (one message can hold several URLs). Same extraction as that screen.
+    setLinkCount(extractLinks(linkRows).length);
   }, [db, chatId]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -111,9 +118,9 @@ export default function ChatInfo() {
       {row('Date format', DATE_ORDER[chat.dateOrder] ?? chat.dateOrder ?? '—')}
       {row('Imported', formatDate(chat.importedAt))}
 
-      {/* The Links row is added in phase 2 step 6. */}
       <Text style={[styles.section, { color: primary }]}>In this chat</Text>
       {hubRow('images-outline', 'Media, docs and voice notes', 'media', mediaTotal)}
+      {hubRow('link-outline', 'Links', 'links', linkCount)}
       {hubRow('bookmark-outline', 'Bookmarked messages', 'bookmarks', bookmarkCount)}
       {hubRow('stats-chart-outline', 'Stats', 'stats')}
 

@@ -87,3 +87,17 @@ Global search (chat list → search):
 - [ ] Viewer **Share** opens Android's share sheet.
 - [ ] Viewer **Show in chat** → back in the chat at that message.
 - [ ] Docs: tap the PDF → share/open sheet (open it in a PDF app).
+
+## Links (Task 10)
+
+- [ ] Chat info → **In this chat → Links (n)**; n = number of rows in the list.
+- [ ] Links are grouped by month (newest first), in the phone's language;
+      each row: domain (bold, no `www.`), the URL, sender · date.
+- [ ] A message with two links gives two rows.
+- [ ] A link ending in `.` or `)` in the chat: the list shows exactly the
+      part that is tappable (blue) in the bubble.
+- [ ] Tap a row → the link opens in the browser / app.
+- [ ] Long-press → **Copy link** (paste it somewhere to check),
+      **Show in chat** (back in the chat at that message), **Open**.
+- [ ] A chat with no links: Chat info shows **Links 0**;
+      the screen says "No links in this chat".
