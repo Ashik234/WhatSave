@@ -11,6 +11,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { getColor } from '@whatsave/core';
 import { deleteChat, getChat, getSenderStats, setMyName } from '../../../src/db/chats.js';
+import { countBookmarks } from '../../../src/db/bookmarks.js';
 import { nativeFs } from '../../../src/import/nativeFs.js';
 import { isMine } from '../../../src/chat/isMine.js';
 import { useTheme } from '../../../src/theme/ThemeProvider.js';
@@ -28,11 +29,15 @@ export default function ChatInfo() {
   const { colors, primary } = useTheme();
   const [chat, setChat] = useState(null);
   const [senders, setSenders] = useState([]);
+  const [bookmarkCount, setBookmarkCount] = useState(0);
 
   const load = useCallback(async () => {
-    const [c, stats] = await Promise.all([getChat(db, chatId), getSenderStats(db, chatId)]);
+    const [c, stats, marks] = await Promise.all([
+      getChat(db, chatId), getSenderStats(db, chatId), countBookmarks(db, chatId),
+    ]);
     setChat(c);
     setSenders(stats);
+    setBookmarkCount(marks);
   }, [db, chatId]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -66,6 +71,21 @@ export default function ChatInfo() {
     </View>
   );
 
+  // A row that opens another screen of this chat (WhatsApp's "Media, links
+  // and docs" / "Starred messages" entries live in the same place).
+  const hubRow = (icon, label, path, count = null) => (
+    <Pressable key={path} onPress={() => router.push(`/chat/${chatId}/${path}`)}
+      android_ripple={{ color: colors.border }}
+      style={[styles.choice, { borderBottomColor: colors.border }]} accessibilityRole="button">
+      <Ionicons name={icon} size={22} color={colors.textSecondary} />
+      <Text style={[styles.choiceName, { color: colors.textPrimary }]}>{label}</Text>
+      {count != null && (
+        <Text style={[styles.choiceCount, { color: colors.textSecondary }]}>{count.toLocaleString()}</Text>
+      )}
+      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+    </Pressable>
+  );
+
   // The sender currently treated as "me" ("You" counts on iPhone exports).
   const selected = senders.find((s) => isMine(s.sender, chat.myName))?.sender ?? null;
 
@@ -87,6 +107,10 @@ export default function ChatInfo() {
       {row('Last message', formatDate(chat.lastTs))}
       {row('Date format', DATE_ORDER[chat.dateOrder] ?? chat.dateOrder ?? '—')}
       {row('Imported', formatDate(chat.importedAt))}
+
+      {/* Media, Links and Stats rows are added in phase 2 steps 4-6. */}
+      <Text style={[styles.section, { color: primary }]}>In this chat</Text>
+      {hubRow('bookmark-outline', 'Bookmarked messages', 'bookmarks', bookmarkCount)}
 
       <Text style={[styles.section, { color: primary }]}>Who are you?</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>

@@ -40,3 +40,24 @@ Global search (chat list → search):
 - [ ] A day with no messages → toast "No messages on … — showing …" and the
       next day with messages is at the top.
 - [ ] A US-format (month/day) chat lands on the right day.
+
+## Bookmarks (Tasks 6–7)
+
+- [ ] Long-press a message → light vibration + sheet with **Bookmark** and
+      **Copy text**; backdrop tap / back button close it.
+- [ ] Bookmark → a small bookmark icon appears next to that message's time,
+      and only there. Scrolling stays smooth.
+- [ ] (Optional, dev) `DEBUG_RENDERS = true` in `MessageBubble.js`: one
+      `bubble render seq N` line per toggle.
+- [ ] Long-press a bookmarked message → **Remove bookmark** → icon gone.
+- [ ] **Copy text** → paste into another app: same text.
+- [ ] A short tap on a link / image / voice note still opens or plays it.
+      (Long-press works on the text and the bubble around it; on an image
+      or player the inner control takes the touch.)
+- [ ] Chat info → **In this chat → Bookmarked messages (n)** shows the right count.
+- [ ] The list shows newest message first; tap one → back in the chat, at
+      that message (no second copy of the chat: back goes to the chat list).
+- [ ] Long-press in the list → **Remove bookmark**; back in the chat, its
+      icon is gone.
+- [ ] A bookmark in chat A never shows in chat B.
+- [ ] Delete a chat with bookmarks → re-import it: no bookmarks.

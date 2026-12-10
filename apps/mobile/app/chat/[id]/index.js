@@ -9,13 +9,17 @@
 // newest message without scrolling, and "load more" at its end means older
 // messages, exactly like a messaging app. See note 08.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
 import { getChat, getSenderStats } from '../../../src/db/chats.js';
 import { findSeqForDay } from '../../../src/db/jump.js';
+import { bookmarkedSeqs, toggleBookmark } from '../../../src/db/bookmarks.js';
+import ActionSheet from '../../../src/components/ActionSheet.js';
 import { dayStart } from '../../../src/search/filters.js';
 import { useMessagePages } from '../../../src/chat/useMessagePages.js';
 import { isMine } from '../../../src/chat/isMine.js';
@@ -59,17 +63,64 @@ export default function ChatScreen() {
   const [isGroup, setIsGroup] = useState(false);
   const [tintSeq, setTintSeq] = useState(null);
 
+  // Bookmarked seqs of this chat, as a Set. Bubbles get a boolean
+  // (bookmarks.has(seq)), never the Set itself, so memo() still works.
+  const [bookmarks, setBookmarks] = useState(() => new Set());
+  const [sheetMessage, setSheetMessage] = useState(null); // long-pressed message
+
   // Chat details can change on another screen (e.g. "which one is me" in
-  // chat info), so re-read them whenever this screen is focused.
+  // chat info, or a bookmark removed in the bookmarks list), so re-read them
+  // whenever this screen is focused.
   useFocusEffect(useCallback(() => {
     let alive = true;
-    Promise.all([getChat(db, chatId), getSenderStats(db, chatId)]).then(([c, stats]) => {
-      if (!alive) return;
-      setChat(c);
-      setIsGroup(stats.length > 2);
-    });
+    Promise.all([getChat(db, chatId), getSenderStats(db, chatId), bookmarkedSeqs(db, chatId)])
+      .then(([c, stats, marks]) => {
+        if (!alive) return;
+        setChat(c);
+        setIsGroup(stats.length > 2);
+        setBookmarks(marks);
+      });
     return () => { alive = false; };
   }, [db, chatId]));
+
+  // Created ONCE (no dependencies) and passed to every bubble: a new function
+  // each render would be a changed prop for every bubble and defeat memo().
+  const onLongPress = useCallback((message) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSheetMessage(message);
+  }, []);
+
+  const toggleMark = useCallback(async (seq) => {
+    const on = await toggleBookmark(db, chatId, seq);
+    // A NEW Set (copy), so React sees a change. Only the bubble whose
+    // bookmarks.has(seq) flipped gets a different prop and re-renders.
+    setBookmarks((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(seq); else next.delete(seq);
+      return next;
+    });
+  }, [db, chatId]);
+
+  const copyText = useCallback(async (text) => {
+    await Clipboard.setStringAsync(text);
+    // Android 13+ (API 33) shows its own "Copied" confirmation; avoid a
+    // second one on top of it.
+    if (Platform.Version < 33) ToastAndroid.show('Copied', ToastAndroid.SHORT);
+  }, []);
+
+  const sheetActions = useMemo(() => {
+    if (!sheetMessage) return [];
+    const marked = bookmarks.has(sheetMessage.seq);
+    const actions = [{
+      label: marked ? 'Remove bookmark' : 'Bookmark',
+      icon: marked ? 'bookmark' : 'bookmark-outline',
+      onPress: () => toggleMark(sheetMessage.seq),
+    }];
+    if (sheetMessage.content) {
+      actions.push({ label: 'Copy text', icon: 'copy-outline', onPress: () => copyText(sheetMessage.content) });
+    }
+    return actions;
+  }, [sheetMessage, bookmarks, toggleMark, copyText]);
 
   const { items, loadOlder, loadNewer, hasNewer, loading, focusIndex, focusPosition } =
     useMessagePages({ db, chatId, focusSeq, focusPosition: at });
@@ -176,9 +227,11 @@ export default function ChatScreen() {
         fontScale={fontScale}
         linkColor={linkColor}
         highlightColor={highlightColor}
+        bookmarked={bookmarks.has(item.seq)}
+        onLongPress={onLongPress}
       />
     );
-  }, [items, myName, chatDir, isGroup, tintSeq, query, colors, primary, shapes, fontScale, linkColor, highlightColor]);
+  }, [items, myName, chatDir, isGroup, tintSeq, query, colors, primary, shapes, fontScale, linkColor, highlightColor, bookmarks, onLongPress]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgMain }]}>
@@ -228,6 +281,12 @@ export default function ChatScreen() {
         />
         </VisibilityContext>
       )}
+      <ActionSheet
+        visible={sheetMessage != null}
+        actions={sheetActions}
+        onClose={() => setSheetMessage(null)}
+        colors={colors}
+      />
     </View>
   );
 }

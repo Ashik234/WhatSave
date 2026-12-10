@@ -8,8 +8,14 @@
 // in the chat screen. A media message's text is "IMG-1.jpg (file attached)"
 // plus an optional caption: the attachment line is replaced by the media, the
 // caption is shown under it. No file in the export -> "📎 IMG-1.jpg".
+//
+// Phase 2: `bookmarked` (a boolean, not the whole bookmarks Set) and
+// `onLongPress(message)`. Both keep memo() effective: toggling one bookmark
+// changes the `bookmarked` prop of ONE bubble, and onLongPress is the same
+// function for every bubble (the screen creates it once). See note 13.
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { getColor } from '@whatsave/core';
 import MessageText from './MessageText.js';
 import ImageAttachment from './media/ImageAttachment.js';
@@ -27,10 +33,17 @@ function Media({ message, mediaUri, fileName, colors, primary, fontScale }) {
   }
 }
 
+// Set to true (development only) to log every bubble render to the Metro
+// terminal: toggle a bookmark and you should see ONE line, for that message.
+// Logs only the seq number, never message text.
+const DEBUG_RENDERS = false;
+
 function MessageBubble({
   message, mediaUri, isMe, showSender, firstOfGroup, highlighted, query,
   colors, primary, shape, fontScale, linkColor, highlightColor,
+  bookmarked = false, onLongPress = null,
 }) {
+  if (__DEV__ && DEBUG_RENDERS) console.log('bubble render seq', message.seq);
   const { fileName, caption } = splitMediaContent(message.content);
   const hasMedia = Boolean(mediaUri && message.mediaType);
   // Attachment named in the text but not in the export: show it as a name.
@@ -39,7 +52,11 @@ function MessageBubble({
 
   return (
     <View style={[styles.row, isMe ? styles.right : styles.left, firstOfGroup && styles.groupGap]}>
-      <View
+      {/* Pressable for long-press only. Taps on links, images and players
+          inside still go to them: the innermost touchable wins. */}
+      <Pressable
+        onLongPress={onLongPress ? () => onLongPress(message) : undefined}
+        delayLongPress={400}
         style={[
           styles.bubble,
           hasMedia && styles.mediaBubble,
@@ -66,10 +83,16 @@ function MessageBubble({
             highlightColor={highlightColor}
           />
         )}
-        <Text style={[styles.time, { color: colors.textSecondary, fontSize: 11 * fontScale }]}>
-          {message.timeLabel}
-        </Text>
-      </View>
+        <View style={styles.footer}>
+          {bookmarked && (
+            <Ionicons name="bookmark" size={11 * fontScale} color={colors.textSecondary}
+              accessibilityLabel="Bookmarked" />
+          )}
+          <Text style={[styles.time, { color: colors.textSecondary, fontSize: 11 * fontScale }]}>
+            {message.timeLabel}
+          </Text>
+        </View>
+      </Pressable>
     </View>
   );
 }
@@ -86,5 +109,6 @@ const styles = StyleSheet.create({
   sender: { fontWeight: '600', marginBottom: 2, paddingHorizontal: 2 },
   text: {},
   caption: { marginTop: 4, paddingHorizontal: 4, maxWidth: 240 },
-  time: { alignSelf: 'flex-end', marginTop: 2, paddingHorizontal: 2 },
+  footer: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 3, marginTop: 2, paddingHorizontal: 2 },
+  time: {},
 });
