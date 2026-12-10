@@ -22,6 +22,7 @@ import { bookmarkedSeqs, toggleBookmark } from '../../../src/db/bookmarks.js';
 import ActionSheet from '../../../src/components/ActionSheet.js';
 import { dayStart } from '../../../src/search/filters.js';
 import { useMessagePages } from '../../../src/chat/useMessagePages.js';
+import { shouldScrollToFocus } from '../../../src/chat/focusScroll.js';
 import { isMine } from '../../../src/chat/isMine.js';
 import { useTheme } from '../../../src/theme/ThemeProvider.js';
 import MessageBubble from '../../../src/components/MessageBubble.js';
@@ -122,7 +123,7 @@ export default function ChatScreen() {
     return actions;
   }, [sheetMessage, bookmarks, toggleMark, copyText]);
 
-  const { items, loadOlder, loadNewer, hasNewer, loading, focusIndex, focusPosition } =
+  const { items, loadOlder, loadNewer, hasNewer, loading, focusIndex, focusPosition, loaded } =
     useMessagePages({ db, chatId, focusSeq, focusPosition: at });
 
   // Stable style objects, so memo()'d bubbles don't re-render for nothing.
@@ -150,7 +151,10 @@ export default function ChatScreen() {
   viewPositionRef.current = viewPosition;
   useEffect(() => {
     const target = `${focusSeq}|${jumpKey}`;
-    if (loading || focusIndex == null || lastScrolled.current === target) return;
+    // Waits until the loaded window is the one for this seq (see focusScroll.js).
+    if (!shouldScrollToFocus({
+      loading, loaded, focusSeq, focusPosition: at, focusIndex, target, lastTarget: lastScrolled.current,
+    })) return;
     lastScrolled.current = target;
     retries.current = 0;
     requestAnimationFrame(() => {
@@ -159,7 +163,7 @@ export default function ChatScreen() {
     setTintSeq(focusSeq); // only message rows show a tint; a date row target shows none
     const t = setTimeout(() => setTintSeq(null), TINT_MS);
     return () => clearTimeout(t);
-  }, [loading, focusIndex, focusSeq, jumpKey, viewPosition]);
+  }, [loading, loaded, at, focusIndex, focusSeq, jumpKey, viewPosition]);
 
   // FlatList only knows the size of rows it has drawn. If the target isn't
   // drawn yet, jump to an estimate first, then try again (at most 5 times).

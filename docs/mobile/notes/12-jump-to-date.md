@@ -74,3 +74,21 @@ upside down, then flipped), so the numbers flip too: in this list,
 The calendar is `DateTimePickerAndroid.open(...)`, Android's own dialog, with
 `minimumDate`/`maximumDate` set to the chat's first and last message.
 `onValueChange` runs only when the user presses OK.
+
+## Review fix: the second jump
+
+The final review found that a **second** jump (or "Show in chat" from
+Bookmarks, Links or Media) could land about 100 messages after the target.
+Why: when the route params change, the first render with the new `seq`
+still holds the **old** window. The hook's reload is an effect, so
+`loading` only becomes true on a later render, and `focusIndex` still points
+into the old items. The scroll effect ran on that first render, remembered
+the new target as done, and so never scrolled when the right window arrived.
+
+The fix: the hook now returns `loaded` (`{ seq, position }`), which says
+which request the current items answer. `shouldScrollToFocus`
+(`src/chat/focusScroll.js`) only scrolls when that matches what the screen
+asked for. It's a pure function, so `test/focusScroll.test.mjs` walks
+through the renders one by one. The general lesson: state that an effect
+will update is **stale for one render**. Compare it with what you asked for
+before acting on it.

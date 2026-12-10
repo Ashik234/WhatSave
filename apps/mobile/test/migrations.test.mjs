@@ -23,6 +23,33 @@ test('fresh DB is at the latest version with every phase 2 table and column', as
   assert.ok((await indexes(db, 'saved_searches')).includes('saved_searches_chat'));
 });
 
+test('v4 -> v5 backfills has_media for attachments missing from the export', async () => {
+  const db = openTestDb();
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await migrateTo(db, 4);
+  const chatId = await chats.createChat(db, { sourceFilename: 'Old.txt' });
+  // Phase 1 rows: no has_media flag was ever stored for them.
+  const rows = [
+    [0, 'msg', '📎 IMG-2.jpg', 0],
+    [1, 'msg', 'just 📎 text', 0],
+    [2, 'date', '📎 not a message', 0],
+    [3, 'msg', 'IMG-1.jpg (file attached)', 1], // found by v2 already
+  ];
+  for (const [seq, kind, content, hasMedia] of rows) {
+    await db.runAsync(
+      `INSERT INTO messages (chat_id, seq, kind, sender, content, time_label, ts, media_path, media_type, has_link, has_media)
+       VALUES (?, ?, ?, 'A', ?, '10:00', 1000, NULL, NULL, 0, ?)`,
+      [chatId, seq, kind, content, hasMedia]
+    );
+  }
+
+  await initDb(db);
+
+  assert.ok((await db.getFirstAsync('PRAGMA user_version')).user_version >= 5);
+  const flags = await db.getAllAsync('SELECT has_media FROM messages WHERE chat_id = ? ORDER BY seq', [chatId]);
+  assert.deepEqual(flags.map((r) => r.has_media), [1, 0, 0, 1]);
+});
+
 test('v3 -> v4 upgrade adds saved_searches and keeps chats and bookmarks', async () => {
   const db = openTestDb();
   await db.execAsync('PRAGMA foreign_keys = ON;');
@@ -67,7 +94,9 @@ test('v1 -> v2 upgrade backfills has_media and keeps search and deletes working'
   const v1Rows = [
     [0, 'msg', 'A', 'IMG-1.jpg (file attached)', 'IMG-1.jpg'],
     [1, 'msg', 'A', '[Media omitted]', null],
-    [2, 'msg', 'B', 'IMG-2.jpg (file attached)', null],
+    // File missing from the export: core's parser rewrites the text to
+    // "📎 <name>" (parser.js), so "(file attached)" is gone. Only v5 finds it.
+    [2, 'msg', 'B', '📎 IMG-2.jpg', null],
     [3, 'msg', 'B', 'hello', null],
     [4, 'date', null, '12/05/2024', null],
   ];

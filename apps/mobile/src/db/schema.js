@@ -13,7 +13,7 @@
 // No expo or react-native imports here, so the same code runs in Node tests.
 
 export const DB_NAME = 'whatsave.db';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 // Each entry upgrades the schema from version (index) to (index + 1).
 // Never edit a step that has shipped to a phone; add a new one instead.
@@ -129,6 +129,16 @@ const MIGRATIONS = [
     created_at INTEGER NOT NULL
   );
   CREATE INDEX saved_searches_chat ON saved_searches(chat_id);
+  `,
+
+  // v4 -> v5 (phase 2 review fix): finish the v2 backfill. When an
+  // attachment's file is missing from the export, core's parser rewrites the
+  // text to "📎 IMG-2.jpg" (parser.js), so v2's "(file attached)" test never
+  // matched those phase 1 rows. Messages imported since v2 already carry
+  // core's flag; this only reaches older rows (has_media = 0).
+  `
+  UPDATE messages SET has_media = 1
+   WHERE kind = 'msg' AND has_media = 0 AND content LIKE '📎 %';
   `,
 ];
 

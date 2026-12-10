@@ -100,3 +100,15 @@ box is allowed**: "Media only" with no text lists all media, newest first.
 Senders are per chat: "Mom" in one chat and "Mom" in another may be
 different people, and a global list would be every name in every chat. In
 global search, the panel hides the Sender row.
+
+## Review fix: schema v5 finishes the backfill
+
+v2's backfill looked for `(file attached)` in the text. But when the file
+is **not** in the export, core's parser rewrites the text to
+`📎 IMG-2.jpg`, so chats imported in phase 1 from a text-only export kept
+`has_media = 0` for every attachment. A shipped migration is never edited,
+so v5 adds the missing case:
+`UPDATE messages SET has_media = 1 WHERE kind = 'msg' AND has_media = 0 AND content LIKE '📎 %'`.
+The v1 test fixture now uses the text the parser really writes. Before,
+it used `IMG-2.jpg (file attached)`, which the parser never produces for
+a missing file, so the test passed and hid the bug.

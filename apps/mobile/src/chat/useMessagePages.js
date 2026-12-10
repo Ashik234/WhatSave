@@ -12,6 +12,9 @@
 // focusPosition says where the screen should put that message: 'center'
 // (search hits) or 'top' (jump to date: the date pill at the top). It is
 // returned together with focusIndex, so both always belong to the same load.
+// `loaded` ({ seq, position }) says which request the current items answer;
+// the screen compares it with what it asked for before scrolling
+// (src/chat/focusScroll.js).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getLatestPage, getNewerPage, getOlderPage, getWindowAround } from '../db/messages.js';
 
@@ -23,7 +26,7 @@ export function useMessagePages({ db, chatId, focusSeq = null, focusPosition = '
   const [hasNewer, setHasNewer] = useState(false);
   const [loading, setLoading] = useState(true);
   const [focusIndex, setFocusIndex] = useState(null);
-  const [loadedPosition, setLoadedPosition] = useState(focusPosition);
+  const [loaded, setLoaded] = useState(null); // { seq, position } of the window in items
 
   // The load functions read these refs instead of state, so they always see
   // the latest values without being re-created on every page (FlatList holds
@@ -50,7 +53,7 @@ export function useMessagePages({ db, chatId, focusSeq = null, focusPosition = '
       setHasOlder(older);
       setHasNewer(newer);
       setFocusIndex(focusSeq != null ? Math.max(0, rows.findIndex((r) => r.seq === focusSeq)) : null);
-      setLoadedPosition(focusPosition);
+      setLoaded({ seq: focusSeq, position: focusPosition });
       setLoading(false);
     })();
     return () => { alive = false; };
@@ -85,5 +88,8 @@ export function useMessagePages({ db, chatId, focusSeq = null, focusPosition = '
     }
   }, [db, chatId, pageSize]);
 
-  return { items, loadOlder, loadNewer, hasOlder, hasNewer, loading, focusIndex, focusPosition: loadedPosition };
+  return {
+    items, loadOlder, loadNewer, hasOlder, hasNewer, loading, focusIndex, loaded,
+    focusPosition: loaded?.position ?? focusPosition,
+  };
 }
