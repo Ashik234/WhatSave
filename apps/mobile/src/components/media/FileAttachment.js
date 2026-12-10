@@ -18,17 +18,26 @@ const MIME = {
   ppt: 'application/vnd.ms-powerpoint',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   txt: 'text/plain', csv: 'text/csv', vcf: 'text/x-vcard', zip: 'application/zip',
+  // Voice notes and photos/videos, for the media gallery's Share.
+  opus: 'audio/ogg', m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4',
 };
 
+const extOf = (fileName) => (String(fileName).split('.').pop() || '').toLowerCase();
+
+// Hands a file to Android's share/open sheet. Used by file bubbles and the
+// media gallery. Errors (user closed the sheet, no app for the type) are ignored.
+export function shareFile(uri, fileName) {
+  return Sharing.shareAsync(uri, { mimeType: MIME[extOf(fileName)], dialogTitle: fileName }).catch(() => {});
+}
+
 export default function FileAttachment({ uri, fileName, colors, fontScale = 1 }) {
-  const ext = (fileName.split('.').pop() || '').toLowerCase();
+  const ext = extOf(fileName);
   const size = useMemo(() => {
     try { return new File(uri).size; } catch { return null; }
   }, [uri]);
 
-  const open = () => {
-    Sharing.shareAsync(uri, { mimeType: MIME[ext], dialogTitle: fileName }).catch(() => {});
-  };
+  const open = () => shareFile(uri, fileName);
 
   return (
     <Pressable onPress={open} style={[styles.row, { backgroundColor: withAlpha(colors.bgMain, 0.4) }]}

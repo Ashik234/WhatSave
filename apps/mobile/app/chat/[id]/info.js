@@ -12,6 +12,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { getColor } from '@whatsave/core';
 import { deleteChat, getChat, getSenderStats, setMyName } from '../../../src/db/chats.js';
 import { countBookmarks } from '../../../src/db/bookmarks.js';
+import { countMedia } from '../../../src/db/media.js';
 import { nativeFs } from '../../../src/import/nativeFs.js';
 import { isMine } from '../../../src/chat/isMine.js';
 import { useTheme } from '../../../src/theme/ThemeProvider.js';
@@ -30,14 +31,16 @@ export default function ChatInfo() {
   const [chat, setChat] = useState(null);
   const [senders, setSenders] = useState([]);
   const [bookmarkCount, setBookmarkCount] = useState(0);
+  const [mediaTotal, setMediaTotal] = useState(0);
 
   const load = useCallback(async () => {
-    const [c, stats, marks] = await Promise.all([
-      getChat(db, chatId), getSenderStats(db, chatId), countBookmarks(db, chatId),
+    const [c, stats, marks, media] = await Promise.all([
+      getChat(db, chatId), getSenderStats(db, chatId), countBookmarks(db, chatId), countMedia(db, chatId),
     ]);
     setChat(c);
     setSenders(stats);
     setBookmarkCount(marks);
+    setMediaTotal(media.photos + media.videos + media.docs);
   }, [db, chatId]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -108,8 +111,9 @@ export default function ChatInfo() {
       {row('Date format', DATE_ORDER[chat.dateOrder] ?? chat.dateOrder ?? '—')}
       {row('Imported', formatDate(chat.importedAt))}
 
-      {/* Media and Links rows are added in phase 2 steps 5-6. */}
+      {/* The Links row is added in phase 2 step 6. */}
       <Text style={[styles.section, { color: primary }]}>In this chat</Text>
+      {hubRow('images-outline', 'Media, docs and voice notes', 'media', mediaTotal)}
       {hubRow('bookmark-outline', 'Bookmarked messages', 'bookmarks', bookmarkCount)}
       {hubRow('stats-chart-outline', 'Stats', 'stats')}
 

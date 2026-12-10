@@ -73,3 +73,17 @@ Global search (chat list → search):
       empty columns; a long chat scrolls sideways.
 - [ ] "Busiest day" sentence names a day and hour that look right for the chat.
 - [ ] The largest chat's stats open in under a second.
+
+## Media gallery (Task 9)
+
+- [ ] Chat info → **Media, docs and voice notes (n)** opens the gallery.
+- [ ] Sample chat ("Goa Trip"): **Photos 4**, **Videos 1**, **Docs 2**
+      (the voice note + the PDF).
+- [ ] Photos: 3-column grid, newest first. Videos: tiles show a still frame
+      (or a dark tile) with a play badge.
+- [ ] A big media export: the grid scrolls smoothly and keeps loading more.
+- [ ] Tap a photo → full screen; swipe left/right through the others.
+- [ ] Videos tab → tap → it plays; swipe away → it stops (sound stops too).
+- [ ] Viewer **Share** opens Android's share sheet.
+- [ ] Viewer **Show in chat** → back in the chat at that message.
+- [ ] Docs: tap the PDF → share/open sheet (open it in a PDF app).
