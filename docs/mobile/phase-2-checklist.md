@@ -101,3 +101,22 @@ Global search (chat list → search):
       **Show in chat** (back in the chat at that message), **Open**.
 - [ ] A chat with no links: Chat info shows **Links 0**;
       the screen says "No links in this chat".
+
+## Saved searches and history (Task 11)
+
+- [ ] Search with nothing typed: the screen shows the hint (first time),
+      later **Recent** and **Saved** sections.
+- [ ] Search "goa", open a result, go back and clear the box → "goa" is
+      under **Recent**. Search "GOA" and open a result → one entry, "GOA".
+- [ ] Tap a Recent entry → it is typed into the box and searched.
+- [ ] **Clear** empties Recent.
+- [ ] In a chat's search: type a query, turn on **Media only**, tap the
+      **star** → name it "Goa photos" → "Search saved".
+- [ ] Clear the box and the filter → "Goa photos" is under **Saved**, with
+      its query and "Media only" under the name.
+- [ ] Tap it → both the query and the Media only chip come back.
+- [ ] The all-chats search and another chat's search don't show it.
+- [ ] Long-press it → **Delete saved search** → gone.
+- [ ] Save another one, close the app fully (swipe it away), reopen →
+      Recent and Saved are still there.
+- [ ] Delete a chat that has a saved search → no error; its search is gone.

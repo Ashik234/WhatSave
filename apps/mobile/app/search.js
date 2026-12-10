@@ -7,8 +7,15 @@
 // Phase 2 adds filters (FilterPanel + removable chips). The filters object
 // goes straight into buildSearchQuery, which also decides whether there is
 // anything to search: one rule, shared by this screen and the tests.
+//
+// With nothing typed and no filters, the screen shows "Recent" (queries of
+// results you opened, kept in kv-store, src/search/history.js) and "Saved"
+// (the star button's named searches for this scope, a table,
+// src/db/savedSearches.js). Note 17 explains why one is kv and one a table.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  FlatList, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, View,
+} from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -19,6 +26,10 @@ import { EMPTY_FILTERS, filterChips, formatDay, hasFilters } from '../src/search
 import { useTheme } from '../src/theme/ThemeProvider.js';
 import MessageText, { withAlpha } from '../src/components/MessageText.js';
 import FilterPanel from '../src/components/FilterPanel.js';
+import ActionSheet from '../src/components/ActionSheet.js';
+import NamePrompt from '../src/components/NamePrompt.js';
+import { deleteSavedSearch, listSavedSearches, saveSearch } from '../src/db/savedSearches.js';
+import { clearHistory, loadHistory, recordSearch } from '../src/search/history.js';
 
 const DEBOUNCE_MS = 250;
 
@@ -39,6 +50,14 @@ export default function SearchScreen() {
   const [senders, setSenders] = useState(null); // in-chat search only
   const [range, setRange] = useState({ minTs: null, maxTs: null }); // date picker limits
   const requestId = useRef(0);
+  const [history, setHistory] = useState([]); // recent queries, newest first
+  const [saved, setSaved] = useState([]); // saved searches for this scope
+  const [naming, setNaming] = useState(false); // the "Save search" prompt is open
+  const [selectedSaved, setSelectedSaved] = useState(null); // long-pressed saved search
+
+  useEffect(() => { loadHistory().then(setHistory); }, []);
+  const loadSaved = useCallback(() => listSavedSearches(db, chatId).then(setSaved), [db, chatId]);
+  useEffect(() => { loadSaved(); }, [loadSaved]);
 
   useEffect(() => {
     if (chatId != null) {
@@ -79,8 +98,35 @@ export default function SearchScreen() {
   const open = useCallback((r) => {
     const p = { id: String(r.chatId), seq: String(r.seq) };
     if (searched) p.q = searched; // filter-only results have no text to highlight
+    // Like web, a query counts as "searched" once a result is opened, not
+    // on every pause while typing (that would fill Recent with "go", "goa").
+    if (searched) recordSearch(searched).then(setHistory).catch(() => {});
     router.push({ pathname: '/chat/[id]', params: p });
   }, [router, searched]);
+
+  // A saved search brings back both halves: the text and the filters.
+  const restore = (s) => { setQuery(s.query); setFilters(s.filters); };
+
+  const chips = filterChips(filters);
+  // Suggested name: the text, or the filters when there is no text.
+  const suggestedName = trimmed || chips.map((c) => c.label).join(', ');
+
+  const save = async (name) => {
+    setNaming(false);
+    await saveSearch(db, { chatId, name, query: trimmed, filters });
+    await loadSaved();
+    ToastAndroid.show('Search saved', ToastAndroid.SHORT);
+  };
+
+  const removeSaved = async (s) => {
+    await deleteSavedSearch(db, s.id);
+    await loadSaved();
+  };
+
+  const wipeHistory = async () => {
+    await clearHistory();
+    setHistory([]);
+  };
 
   const openPanel = () => { Keyboard.dismiss(); setPanelOpen(true); };
   const removeChip = (k) => setFilters((f) => ({ ...f, [k]: EMPTY_FILTERS[k] }));
@@ -111,16 +157,19 @@ export default function SearchScreen() {
     </Pressable>
   ), [chatId, colors, searched, open, linkColor, highlightColor]);
 
+  // Nothing typed and no filters: show Recent and Saved instead of a hint.
+  const home = trimmed === '' && !active;
+
   let message = null;
-  if (!runnable) {
+  if (home) {
+    // no message: Recent and Saved are shown instead
+  } else if (!runnable) {
     // Filters alone are always runnable, so this is "no filters and too
     // little text" (or 1-2 letters typed on top of filters).
     message = 'Type at least 3 letters (2 inside a chat), or use the filters';
   } else if (searchedKey === key && results.length === 0) {
     message = active ? 'No messages match these filters' : 'No messages found';
   }
-
-  const chips = filterChips(filters);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgSidebar }]}>
@@ -144,6 +193,12 @@ export default function SearchScreen() {
             </Pressable>
           )}
         </View>
+        {runnable && (
+          <Pressable onPress={() => { Keyboard.dismiss(); setNaming(true); }} hitSlop={8}
+            accessibilityLabel="Save this search" style={styles.filterButton}>
+            <Ionicons name="star-outline" size={22} color={colors.textSecondary} />
+          </Pressable>
+        )}
         <Pressable onPress={openPanel} hitSlop={8} accessibilityLabel="Filters"
           style={[styles.filterButton, active && { backgroundColor: withAlpha(primary, 0.15) }]}>
           <Ionicons name="options-outline" size={22} color={active ? primary : colors.textSecondary} />
@@ -163,7 +218,50 @@ export default function SearchScreen() {
         </ScrollView>
       )}
 
-      {message ? (
+      {home ? (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {history.length > 0 && (
+            <View style={styles.sectionRow}>
+              <Text style={[styles.sectionTitle, { color: primary }]}>Recent</Text>
+              <Pressable onPress={wipeHistory} hitSlop={10} accessibilityLabel="Clear recent searches">
+                <Text style={[styles.sectionAction, { color: primary }]}>Clear</Text>
+              </Pressable>
+            </View>
+          )}
+          {history.map((q) => (
+            <Pressable key={q} onPress={() => setQuery(q)} android_ripple={{ color: colors.border }}
+              style={styles.homeRow}>
+              <Ionicons name="time-outline" size={20} color={colors.textSecondary} />
+              <Text style={[styles.homeText, { color: colors.textPrimary }]} numberOfLines={1}>{q}</Text>
+            </Pressable>
+          ))}
+          {saved.length > 0 && (
+            <View style={styles.sectionRow}>
+              <Text style={[styles.sectionTitle, { color: primary }]}>Saved</Text>
+            </View>
+          )}
+          {saved.map((sv) => {
+            const parts = [sv.query ? `"${sv.query}"` : null, ...filterChips(sv.filters).map((c) => c.label)];
+            return (
+              <Pressable key={sv.id} onPress={() => restore(sv)} onLongPress={() => setSelectedSaved(sv)}
+                android_ripple={{ color: colors.border }} style={styles.homeRow}>
+                <Ionicons name="star" size={20} color={primary} />
+                <View style={styles.homeBody}>
+                  <Text style={[styles.homeText, { color: colors.textPrimary }]} numberOfLines={1}>{sv.name}</Text>
+                  <Text style={[styles.homeDetail, { color: colors.textSecondary }]} numberOfLines={1}>
+                    {parts.filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+          {history.length === 0 && saved.length === 0 && (
+            <Text style={[styles.message, { color: colors.textSecondary }]}>
+              Type at least 3 letters (2 inside a chat), or use the filters
+            </Text>
+          )}
+        </ScrollView>
+      ) : message ? (
         <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
       ) : (
         <FlatList
@@ -188,6 +286,24 @@ export default function SearchScreen() {
         colors={colors}
         primary={primary}
       />
+      <NamePrompt
+        visible={naming}
+        title="Save search"
+        initialValue={suggestedName}
+        onCancel={() => setNaming(false)}
+        onSubmit={save}
+        colors={colors}
+        primary={primary}
+      />
+      <ActionSheet
+        visible={selectedSaved != null}
+        title={selectedSaved?.name ?? null}
+        actions={selectedSaved ? [
+          { label: 'Delete saved search', icon: 'trash-outline', destructive: true, onPress: () => removeSaved(selectedSaved) },
+        ] : []}
+        onClose={() => setSelectedSaved(null)}
+        colors={colors}
+      />
     </View>
   );
 }
@@ -206,6 +322,13 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, maxWidth: 220 },
   chipText: { fontSize: 13, fontWeight: '500', flexShrink: 1 },
   message: { textAlign: 'center', fontSize: 14, marginTop: 40, paddingHorizontal: 32 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
+  sectionTitle: { fontSize: 13, fontWeight: '600', flex: 1 },
+  sectionAction: { fontSize: 13, fontWeight: '600' },
+  homeRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 48, paddingVertical: 8 },
+  homeBody: { flex: 1 },
+  homeText: { fontSize: 15, flexShrink: 1 },
+  homeDetail: { fontSize: 12, marginTop: 2 },
   result: { paddingHorizontal: 16, paddingVertical: 12, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   chat: { fontSize: 15, fontWeight: '600', flexShrink: 1 },

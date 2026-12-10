@@ -13,7 +13,7 @@
 // No expo or react-native imports here, so the same code runs in Node tests.
 
 export const DB_NAME = 'whatsave.db';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 // Each entry upgrades the schema from version (index) to (index + 1).
 // Never edit a step that has shipped to a phone; add a new one instead.
@@ -110,6 +110,25 @@ const MIGRATIONS = [
     created_at INTEGER NOT NULL,
     PRIMARY KEY (chat_id, seq)
   );
+  `,
+
+  // v3 -> v4 (phase 2, saved searches). See docs/mobile/notes/17-kv-vs-tables.md.
+  // chat_id NULL = a search over all chats; otherwise it belongs to that
+  // chat, and ON DELETE CASCADE removes it with the chat.
+  // filters holds the filters object as JSON text: it is only ever read back
+  // whole and handed to buildSearchQuery, never queried by its parts, so a
+  // column per filter would buy nothing.
+  // The index serves "this chat's saved searches" (chat_id = ? / IS NULL).
+  `
+  CREATE TABLE saved_searches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id INTEGER REFERENCES chats(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    query TEXT NOT NULL DEFAULT '',
+    filters TEXT NOT NULL DEFAULT '{}',
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX saved_searches_chat ON saved_searches(chat_id);
   `,
 ];
 

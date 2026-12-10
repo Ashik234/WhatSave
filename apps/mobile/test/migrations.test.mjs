@@ -18,6 +18,26 @@ test('fresh DB is at the latest version with every phase 2 table and column', as
   assert.ok((await columns(db, 'messages')).includes('has_media'));
   assert.ok((await indexes(db, 'messages')).includes('messages_chat_ts'));
   assert.deepEqual(await columns(db, 'bookmarks'), ['chat_id', 'seq', 'created_at']);
+  assert.deepEqual(await columns(db, 'saved_searches'),
+    ['id', 'chat_id', 'name', 'query', 'filters', 'created_at']);
+  assert.ok((await indexes(db, 'saved_searches')).includes('saved_searches_chat'));
+});
+
+test('v3 -> v4 upgrade adds saved_searches and keeps chats and bookmarks', async () => {
+  const db = openTestDb();
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await migrateTo(db, 3);
+  assert.deepEqual(await columns(db, 'saved_searches'), []); // not there yet
+  const chatId = await chats.createChat(db, { sourceFilename: 'Old.txt' });
+  await db.runAsync('INSERT INTO bookmarks (chat_id, seq, created_at) VALUES (?, 4, 1)', [chatId]);
+
+  await initDb(db);
+
+  assert.ok((await db.getFirstAsync('PRAGMA user_version')).user_version >= 4);
+  assert.deepEqual(await columns(db, 'saved_searches'),
+    ['id', 'chat_id', 'name', 'query', 'filters', 'created_at']);
+  assert.notEqual(await chats.getChat(db, chatId), null);
+  assert.equal((await db.getFirstAsync('SELECT COUNT(*) AS n FROM bookmarks')).n, 1);
 });
 
 test('v2 -> v3 upgrade adds the bookmarks table and keeps existing chats', async () => {
